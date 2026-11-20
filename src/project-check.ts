@@ -1,3 +1,4 @@
+import { bindCheck, checkPolicy } from "./check-evidence.ts";
 import { boundedSourceCheck } from "./source-check.ts";
 import { randomUUID } from "node:crypto";
 import { delimiter, dirname } from "node:path";
@@ -5,7 +6,7 @@ import { runTrial } from "./experiments.ts";
 import { adapter } from "./languages.ts";
 import { spawnSync } from "node:child_process";
 import { capturePatterns } from "./pattern-scan.ts";
-import { digest, maybeRevision, repository, type Repo } from "./files.ts";
+import { maybeRevision, repository, type Repo } from "./files.ts";
 import { fingerprint } from "./coverage.ts";
 import { record, SuiteFailed } from "./record.ts";
 import { scan } from "./scan.ts";
@@ -91,18 +92,8 @@ async function checkSources(repo: Repo, run: CheckRun, settings: Targets) {
 }
 
 function beginCheck(repo: Repo, note: string, settings: Targets): CheckRun {
-  const {
-    operational: _operational,
-    accessibilityRules: _accessibilityRules,
-    accessibilityPalette: _palette,
-    minColorblindScore: _colorTarget,
-    minAccessibilityScore: _accessibilityTarget,
-    securityRules: _securityRules,
-    minSecurityScore: _target,
-    ...checkSettings
-  } = settings;
-
   const run: CheckRun = {
+    evidenceVersion: 1,
     attempt: randomUUID(),
     phase: "patterns",
     runtime: {
@@ -118,13 +109,7 @@ function beginCheck(repo: Repo, note: string, settings: Targets): CheckRun {
     },
     commit: maybeRevision(repo.root, "HEAD"),
     suite: repo.config.suite,
-    policy: digest(
-      JSON.stringify([
-        checkSettings,
-        repo.config,
-        ...repo.packs.map((id) => adapter(id).version),
-      ]),
-    ),
+    policy: checkPolicy(repo),
     run: null,
     lint: { files: 0, violations: 0, rules: {}, error: "Not measured yet" },
     tools: [],
@@ -143,6 +128,7 @@ export async function projectCheck(repo: Repo, note: string) {
   const { settings } = qualityPolicy(repo);
 
   const start = fingerprint(repo);
+  const checkedInput = fingerprint(repo, true);
   const run = beginCheck(repo, note, settings);
   const patterns = capturePatterns(repo, start);
   run.lint = patterns.lint;
@@ -190,6 +176,7 @@ export async function projectCheck(repo: Repo, note: string) {
 
   await checkSources(repo, run, settings);
 
+  bindCheck(repo, run, start, checkedInput);
   run.phase = "complete";
   run.completedAt = new Date().toISOString();
   run.outcome = outcome(run);

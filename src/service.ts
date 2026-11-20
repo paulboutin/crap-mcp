@@ -1,3 +1,4 @@
+import { matchingCheck } from "./check-evidence.ts";
 import {
   sessionMarkdown,
   artifactLink,
@@ -106,22 +107,6 @@ function meta(s: Snapshot) {
   return { ...details, functions: rows.length };
 }
 
-function matchingCheck(
-  repo: Repo,
-  snapshot: Snapshot,
-  runs: ReturnType<typeof recentRuns>,
-) {
-  const candidate = runs.find((r) => r.run !== null && r.run === snapshot.run);
-
-  if (!candidate?.metrics) return undefined;
-
-  if (candidate.metrics.snapshot === snapshot.id) return candidate;
-  // A commit changes the snapshot ID even when the tested inputs are identical.
-  const recorded = saved(repo, candidate.metrics.snapshot);
-
-  return recorded?.input === snapshot.input ? candidate : undefined;
-}
-
 async function chatReview(
   repo: Repo,
   base: Snapshot,
@@ -151,7 +136,7 @@ async function chatReview(
     now.id.slice(0, 12);
 
   const checks = latest
-    ? compareChecks(latest, matchingCheck(repo, base, runs))
+    ? compareChecks(latest, matchingCheck(repo, base, runs, true))
     : [];
 
   report.auditNotes = [suite, ...checks];
@@ -162,12 +147,7 @@ async function chatReview(
       ? sessionMarkdown(summary, changes.unassessed.length, latest, checks) +
         "\n\n" +
         artifactLink("Detailed report", path)
-      : [
-          summary.chat,
-          suite,
-          ...(latest?.trials?.length ? checks : []),
-          "Detailed report: " + path,
-        ].join("\n");
+      : [summary.chat, suite, ...checks, "Detailed report: " + path].join("\n");
 
   const result = { type: "text" as const, text };
 

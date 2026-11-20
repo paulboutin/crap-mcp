@@ -7,7 +7,7 @@ Open the [local dashboard](http://127.0.0.1:47731/), select the registered proje
 | Maximum CRAP and minimum coverage | Per-function project check thresholds. The standard dashboard bands and session rubric keep their documented thresholds. |
 | Application security | Enabled source rules and an optional minimum security score. |
 | Accessibility | Enabled rules, independent minimum accessibility and colorblind scores, and named status or chart pairs. |
-| Directory omissions and language packs | Which source the checkout analyzes. Python, Go and Rust are optional structural packs. Security and accessibility have their own supported source formats. |
+| Directory omissions and language packs | Which source the checkout analyzes. JavaScript (`.js`, `.jsx`, `.mjs`, `.cjs`), Python, Go and Rust are optional structural packs. JavaScript reuses the bundled TSX grammar without a download. Security and accessibility have their own supported source formats. |
 | Team manifest | Shares settings, rule history and recorded lessons via a checked-in `.crap-team.json`. |
 
 Blank security or accessibility minimums record results for reporting. A measured score below a configured minimum fails the check. An unrated result leaves that gate incomplete. Pending accessibility or color evidence can also leave an otherwise passing gate incomplete.

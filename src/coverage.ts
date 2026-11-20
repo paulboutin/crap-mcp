@@ -30,7 +30,7 @@ export function receipt(repo: Repo) {
   return readJson(join(repo.local, "coverage.json"), receiptSchema);
 }
 
-export function fingerprint(repo: Repo) {
+export function fingerprint(repo: Repo, allFiles = false) {
   const parts: string[] = [
     ...repo.packs.map((id) => adapter(id).version),
     ...repo.omitDirectories.map((path) => "omit:" + path),
@@ -40,6 +40,7 @@ export function fingerprint(repo: Repo) {
     if (file === teamFile) continue; // Shareable evidence is a result, not suite input.
 
     if (
+      !allFiles &&
       !supported(file, repo.packs) &&
       !/(?:^|\/)(?:\.crap\.json|[^/]*lock[^/]*|Package\.swift|pyproject\.toml|Cargo\.toml|go\.(?:mod|sum)|requirements[^/]*\.txt|[^/]*\.(?:js|jsx|mjs|cjs|json))$/.test(
         file,

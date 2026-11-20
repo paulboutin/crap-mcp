@@ -43,7 +43,15 @@ function trialSummary(current: Trial, previous?: Trial) {
 export function compareChecks(after: CheckRun, before?: CheckRun) {
   const lines = [
     `Suite ${after.suite}: ${after.tests} · check ${after.outcome}`,
+    ...after.tools.map((tool) => {
+      const result =
+        tool.status === 0 && tool.error === null ? "passed" : "failed";
+
+      return `Native command ${tool.name}: ${result} (exit ${tool.status ?? "unavailable"})`;
+    }),
   ];
+
+  if (after.error) lines.push(after.error);
 
   if (before)
     lines.push(

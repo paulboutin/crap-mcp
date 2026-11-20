@@ -135,7 +135,9 @@ The versioned manifest stores logged lessons with before/after evidence, policy 
 
 ## Language packs and native linters
 
-TypeScript, TSX and Swift grammars ship with the service. To add Python, Go or Rust, select its **Language pack** and save. Each optional pack downloads one version-pinned WASM file on first use, verifies its size and SHA-256, then reuses the machine cache. Switching it off removes that language from the project's next scan. Open the settings page again to see settings changed by another client. The server reads syntax directly, so an editor can be closed. Xcode test coverage continues to use the installed `xcrun xccov`.
+TypeScript, TSX and Swift grammars ship with the service. Enable the **javascript** language pack for `.js`, `.jsx`, `.mjs` and `.cjs` structural analysis and coverage. It reuses the bundled TSX grammar without a download. Enable it before recording a fresh suite and baseline; earlier receipts and attempts are not relabeled. JavaScript lint checks remain available independently of this parser setting.
+
+To add Python, Go or Rust, select its **Language pack** and save. Each of these packs downloads one version-pinned WASM file on first use, verifies its size and SHA-256, then reuses the machine cache. Switching it off removes that language from the project's next scan. Open the settings page again to see settings changed by another client. The server reads syntax directly, so an editor can be closed. Xcode test coverage continues to use the installed `xcrun xccov`.
 
 | Language | Optional native tool | Rule catalog |
 | --- | --- | --- |
@@ -157,6 +159,8 @@ After running the suite, run `npm run dashboard` and open **.crap-local/dashboar
 ## Reading a finding
 
 Open a finding in the dashboard to see its file and line range, numbered source excerpt, the observation that triggered the rule, its possible impact, its effect on the score, a suggested change, and a way to verify the change. The session breakdown shows the four scoring inputs for each changed function. Accessibility separates failed, pending and passed checks. Color evidence lists each measured ratio and simulation verdict, including user-configured palette entries.
+
+Chat reviews show each configured native command and its result, labeled with the suite and run time, even when coverage is unconfigured or rejected. These are scoped command results, not whole-application test claims. Coverage and session health remain unmeasured/unrated until the designated coverage evidence supports them. New check results bind to the suite, check policy, and all Git-visible file contents (including unsupported source such as Terraform); generated team evidence is excluded. Ignored files and external state are outside this local binding. Source or policy changes require a fresh check. Interrupted or input-changing attempts stay in history without a current card binding. Legacy attempts require their original matching coverage snapshot; they are not backfilled.
 
 Chat reviews return a **Detailed report** path alongside the summary. This standalone HTML file includes the evidence used for that score. For a past run, open **Project settings → Recent checks → Open findings for this check**. A resolved finding shows its baseline location and excerpt. Older snapshots can have line references and aggregate counts only. Excerpts contain local application source and are included in an exported HTML report.
 

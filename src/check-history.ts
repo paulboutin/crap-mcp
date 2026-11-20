@@ -32,6 +32,8 @@ export function measurements(s: Snapshot, targets: Targets) {
 }
 
 export interface CheckRun {
+  evidenceVersion?: 1;
+  evidence?: { input: string; checkedInput: string; policy: string };
   attempt?: string;
   checkpoint?: number;
   phase?: string;
