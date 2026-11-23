@@ -83,6 +83,24 @@ function nativeChecksMarkdown(run: CheckRun | undefined) {
   ];
 }
 
+function coverageSuitesMarkdown(run: CheckRun | undefined) {
+  if (!run?.coverageSuites?.length) return [];
+
+  return [
+    "",
+    "### Coverage suites",
+    "",
+    "| Suite | Result | Source files | Report |",
+    "| :--- | :--- | ---: | :--- |",
+    ...run.coverageSuites.map(
+      (suite) =>
+        `| ${symbolCell(suite.suite)} | ${checkLabel(suite.status)} | ${suite.files ?? "—"} | ${symbolCell(suite.report)} |`,
+    ),
+    "",
+    "Combined coverage requires every configured suite on the same unchanged HEAD and inputs. Parser omissions remain unassessed.",
+  ];
+}
+
 export function sessionMarkdown(
   summary: ReturnType<typeof sessionSummary>,
   unassessed: number,
@@ -100,6 +118,7 @@ export function sessionMarkdown(
     "",
     `Functions removed **${summary.removed}** · Files unassessed **${unassessed}**`,
     ...nativeChecksMarkdown(latest),
+    ...coverageSuitesMarkdown(latest),
   ];
 
   if (summary.functions.length) {

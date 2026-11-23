@@ -1,3 +1,4 @@
+import { coverageSuiteName } from "./coverage-plan.ts";
 import { bindCheck, checkPolicy } from "./check-evidence.ts";
 import { boundedSourceCheck } from "./source-check.ts";
 import { randomUUID } from "node:crypto";
@@ -108,7 +109,7 @@ function beginCheck(repo: Repo, note: string, settings: Targets): CheckRun {
       minCoverage: settings.minCoverage,
     },
     commit: maybeRevision(repo.root, "HEAD"),
-    suite: repo.config.suite,
+    suite: coverageSuiteName(repo),
     policy: checkPolicy(repo),
     run: null,
     lint: { files: 0, violations: 0, rules: {}, error: "Not measured yet" },
@@ -151,6 +152,10 @@ export async function projectCheck(repo: Repo, note: string) {
         repo.config.report ?? "coverage/lcov.info",
         command[0],
         command.slice(1),
+        (suites) => {
+          run.coverageSuites = suites;
+          saveRun(repo, run);
+        },
       );
 
       run.run = receipt.run;

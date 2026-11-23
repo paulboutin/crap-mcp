@@ -1,9 +1,11 @@
+import { coverageGroup } from "./coverage-attestation.ts";
 import { adapter } from "./languages.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
 import {
   digest,
+  maybeRevision,
   readJson,
   type Repo,
   safeFile,
@@ -16,6 +18,8 @@ import { counts, type Counts } from "./importers.ts";
 import type { Routine } from "./syntax.ts";
 
 export const receiptSchema = z.object({
+  group: coverageGroup.optional(),
+  owners: z.record(z.string(), z.string()).optional(),
   suite: z.string(),
   snapshot: z.string(),
   run: z.string(),
@@ -27,7 +31,36 @@ export const receiptSchema = z.object({
 export type Receipt = z.infer<typeof receiptSchema>;
 
 export function receipt(repo: Repo) {
-  return readJson(join(repo.local, "coverage.json"), receiptSchema);
+  const run = readJson(join(repo.local, "coverage.json"), receiptSchema);
+
+  if (!run?.group) return run;
+
+  const active = readJson(
+    join(repo.local, "coverage-active.json"),
+    z.object({ run: z.string() }),
+  );
+
+  if (active?.run !== run.run)
+    return {
+      ...run,
+      run: active?.run ?? "incomplete",
+      snapshot: "incomplete coverage attempt",
+    };
+
+  return run.group.commit === maybeRevision(repo.root, "HEAD")
+    ? run
+    : { ...run, snapshot: "coverage belongs to a different HEAD" };
+}
+
+function inputFile(repo: Repo, file: string, allFiles: boolean) {
+  return (
+    allFiles ||
+    !!repo.config.additionalSuites ||
+    supported(file, repo.packs) ||
+    /(?:^|\/)(?:\.crap\.json|[^/]*lock[^/]*|Package\.swift|pyproject\.toml|Cargo\.toml|go\.(?:mod|sum)|requirements[^/]*\.txt|[^/]*\.(?:js|jsx|mjs|cjs|json))$/.test(
+      file,
+    )
+  );
 }
 
 export function fingerprint(repo: Repo, allFiles = false) {
@@ -39,14 +72,7 @@ export function fingerprint(repo: Repo, allFiles = false) {
   for (const file of workFiles(repo)) {
     if (file === teamFile) continue; // Shareable evidence is a result, not suite input.
 
-    if (
-      !allFiles &&
-      !supported(file, repo.packs) &&
-      !/(?:^|\/)(?:\.crap\.json|[^/]*lock[^/]*|Package\.swift|pyproject\.toml|Cargo\.toml|go\.(?:mod|sum)|requirements[^/]*\.txt|[^/]*\.(?:js|jsx|mjs|cjs|json))$/.test(
-        file,
-      )
-    )
-      continue;
+    if (!inputFile(repo, file, allFiles)) continue;
 
     try {
       parts.push(file + "\0" + digest(readFileSync(safeFile(repo.root, file))));
@@ -60,6 +86,7 @@ export function fingerprint(repo: Repo, allFiles = false) {
 }
 
 export interface Evidence {
+  suite?: string;
   basis?: "function-entry";
   reason?: "shared-line" | "no-lines";
   status: "fresh" | "missing" | "stale" | "wrong-suite" | "insufficient";
@@ -143,7 +170,11 @@ export function evidence(
 
   const rows = run.files[file];
 
-  return rows ? measured(rows, r, run.functions?.[file]) : absent("missing");
+  const result = rows
+    ? measured(rows, r, run.functions?.[file])
+    : absent("missing");
+
+  return run.owners?.[file] ? { ...result, suite: run.owners[file] } : result;
 }
 
 export { score } from "./crap-score.ts";

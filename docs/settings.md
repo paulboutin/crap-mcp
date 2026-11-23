@@ -14,7 +14,7 @@ Blank security or accessibility minimums record results for reporting. A measure
 
 ## Supply coverage for code-quality scores
 
-Set the designated suite, command and line-level coverage report in the target checkout’s `.crap.json`. The project checker wraps the command and records a matching receipt. Missing or stale coverage stays visible. [Coverage configuration and supported report formats](https://github.com/paulboutin/crap-mcp#produce-comparable-coverage).
+Set the designated suite, command and line-level coverage report in the target checkout’s `.crap.json`. The project checker wraps the command and records a matching receipt. Missing or stale coverage stays visible. For separate native and relay suites, see [multi-suite coverage](multi-suite-coverage.md); `checks` alone does not import coverage from additional commands. [Coverage configuration and supported report formats](https://github.com/paulboutin/crap-mcp#produce-comparable-coverage).
 
 For a patch, ask the skill to capture its snapshot before editing, particularly in a dirty worktree. Capture a new baseline after changing the rule set or analysis scope. Compare runs that use the same suite and policy.
 

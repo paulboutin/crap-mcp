@@ -6,6 +6,7 @@ import { evidence, score, type Receipt } from "./coverage.ts";
 import type { Routine } from "./syntax.ts";
 
 const coverage = z.object({
+  suite: z.string().optional(),
   basis: z.literal("function-entry").optional(),
   reason: z.enum(["shared-line", "no-lines"]).optional(),
   status: z.enum(["fresh", "missing", "stale", "wrong-suite", "insufficient"]),

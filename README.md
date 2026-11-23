@@ -266,6 +266,8 @@ Capture a worktree snapshot before editing if uncommitted changes exist. A revie
 
 ## Produce comparable coverage
 
+For separate relay, native or other language suites, configure [`additionalSuites`](docs/multi-suite-coverage.md). The original primary command remains required. The recorder runs every configured suite on one unchanged committed checkout, retains individual provenance, and publishes combined coverage only when all pass. Already completed native reports cannot be retroactively attested.
+
 In the target root create `.crap.json`. For example, for a Jest project:
 
 ```json
