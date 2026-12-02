@@ -1,8 +1,8 @@
 {
   "id": "tsx",
   "wasm": "core/tree-sitter-tsx.wasm",
-  "bytes": 1450769,
-  "sha256": "28fd7df7f2531af8deefa41c42b1f38a42b16141f8864d335439704eaf6cb465",
+  "bytes": 1448147,
+  "sha256": "578491d5e1a450458f032d13eb6263ef019709d89544cc2f898dbb49c83fa90b",
   "core": true,
   "extensions": [
     ".tsx"

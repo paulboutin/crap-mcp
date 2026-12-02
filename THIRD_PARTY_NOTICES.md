@@ -8,8 +8,8 @@ The [project MIT license](LICENSE) covers original CRAP Score MCP code, document
 | --- | --- | --- |
 | anti-slop Oxlint plugins | [Vendored revision and provenance](tools/oxlint/anti-slop/UPSTREAM.md) | [MIT, Dillon Mulroy](tools/oxlint/anti-slop/LICENSE) |
 | ESLint Stylistic padding rule inside anti-slop | [Upstream revision and adaptations](tools/oxlint/anti-slop/vendor/eslint-stylistic/UPSTREAM.md) | [MIT, OpenJS Foundation and ESLint Stylistic contributors](tools/oxlint/anti-slop/vendor/eslint-stylistic/LICENSE) |
-| Tree-sitter WASM bundle | [Repomix build used by the six catalog entries](https://github.com/repomix/tree-sitter-wasms/tree/1876d74fb86d4e45efade2176b71d776f430e7e6) | [The Unlicense](languages/core/BUNDLE-LICENSE) |
-| TypeScript and TSX grammars | [tree-sitter-typescript 0.23.2](https://www.npmjs.com/package/tree-sitter-typescript/v/0.23.2), based on [tree-sitter-javascript 0.23.1](https://www.npmjs.com/package/tree-sitter-javascript/v/0.23.1) | [TypeScript MIT notice](languages/core/TYPESCRIPT-LICENSE) and [JavaScript MIT notice](languages/licenses/javascript-LICENSE) |
+| Tree-sitter WASM bundle | [Repomix build used by Swift and the downloadable packs](https://github.com/repomix/tree-sitter-wasms/tree/1876d74fb86d4e45efade2176b71d776f430e7e6) | [The Unlicense](languages/core/BUNDLE-LICENSE) |
+| TypeScript and TSX grammars | [tree-sitter-typescript 0.23.2](https://www.npmjs.com/package/tree-sitter-typescript/v/0.23.2), based on [tree-sitter-javascript 0.23.1](https://www.npmjs.com/package/tree-sitter-javascript/v/0.23.1); [local patch and reproducible build](tools/grammars/README.md) | [TypeScript MIT notice](languages/core/TYPESCRIPT-LICENSE) and [JavaScript MIT notice](languages/licenses/javascript-LICENSE) |
 | Swift grammar | [tree-sitter-swift 0.7.1](https://www.npmjs.com/package/tree-sitter-swift/v/0.7.1) | [MIT](languages/core/SWIFT-LICENSE) |
 
 ## Optional language packs

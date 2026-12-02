@@ -12,7 +12,7 @@ import {
 } from "node:fs";
 import { join, dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { experiments } from "./experiments.ts";
-import { adapter, languageFor } from "./languages.ts";
+import { grammarVersions, languageFor } from "./languages.ts";
 import { z } from "zod";
 
 export const digest = (data: string | Buffer) =>
@@ -184,7 +184,7 @@ export function policy(repo: Repo) {
       repo.config.exclude,
       ...(repo.config.additionalSuites ? [repo.config.additionalSuites] : []),
       ...repo.omitDirectories.map((path) => "omit:" + path),
-      ...repo.packs.map((id) => adapter(id).version),
+      ...grammarVersions(repo.packs),
     ]),
   );
 }

@@ -1,5 +1,5 @@
 import { coverageGroup } from "./coverage-attestation.ts";
-import { adapter } from "./languages.ts";
+import { grammarVersions } from "./languages.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
@@ -65,7 +65,7 @@ function inputFile(repo: Repo, file: string, allFiles: boolean) {
 
 export function fingerprint(repo: Repo, allFiles = false) {
   const parts: string[] = [
-    ...repo.packs.map((id) => adapter(id).version),
+    ...grammarVersions(repo.packs),
     ...repo.omitDirectories.map((path) => "omit:" + path),
   ];
 
