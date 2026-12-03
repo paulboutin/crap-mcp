@@ -135,7 +135,9 @@ The versioned manifest stores logged lessons with before/after evidence, policy 
 
 ## Language packs and native linters
 
-TypeScript, TSX and Swift grammars ship with the service. To add Python, Go or Rust, select its **Language pack** and save. Each optional pack downloads one version-pinned WASM file on first use, verifies its size and SHA-256, then reuses the machine cache. Switching it off removes that language from the project's next scan. Open the settings page again to see settings changed by another client. The server reads syntax directly, so an editor can be closed. Xcode test coverage continues to use the installed `xcrun xccov`.
+TypeScript, TSX and Swift grammars ship with the service. Enable the **javascript** language pack for `.js`, `.jsx`, `.mjs` and `.cjs` structural analysis and coverage. It reuses the bundled TSX grammar without a download. Enable it before recording a fresh suite and baseline; earlier receipts and attempts are not relabeled. JavaScript lint checks remain available independently of this parser setting.
+
+To add Python, Go or Rust, select its **Language pack** and save. Each of these packs downloads one version-pinned WASM file on first use, verifies its size and SHA-256, then reuses the machine cache. Switching it off removes that language from the project's next scan. Open the settings page again to see settings changed by another client. The server reads syntax directly, so an editor can be closed. Xcode test coverage continues to use the installed `xcrun xccov`.
 
 | Language | Optional native tool | Rule catalog |
 | --- | --- | --- |
@@ -157,6 +159,8 @@ After running the suite, run `npm run dashboard` and open **.crap-local/dashboar
 ## Reading a finding
 
 Open a finding in the dashboard to see its file and line range, numbered source excerpt, the observation that triggered the rule, its possible impact, its effect on the score, a suggested change, and a way to verify the change. The session breakdown shows the four scoring inputs for each changed function. Accessibility separates failed, pending and passed checks. Color evidence lists each measured ratio and simulation verdict, including user-configured palette entries.
+
+Chat reviews show each configured native command and its result, labeled with the suite and run time, even when coverage is unconfigured or rejected. These are scoped command results, not whole-application test claims. Coverage and session health remain unmeasured/unrated until the designated coverage evidence supports them. New check results bind to the suite, check policy, and all Git-visible file contents (including unsupported source such as Terraform); generated team evidence is excluded. Ignored files and external state are outside this local binding. Source or policy changes require a fresh check. Interrupted or input-changing attempts stay in history without a current card binding. Legacy attempts require their original matching coverage snapshot; they are not backfilled.
 
 Chat reviews return a **Detailed report** path alongside the summary. This standalone HTML file includes the evidence used for that score. For a past run, open **Project settings → Recent checks → Open findings for this check**. A resolved finding shows its baseline location and excerpt. Older snapshots can have line references and aggregate counts only. Excerpts contain local application source and are included in an exported HTML report.
 
@@ -262,6 +266,8 @@ Capture a worktree snapshot before editing if uncommitted changes exist. A revie
 
 ## Produce comparable coverage
 
+For separate relay, native or other language suites, configure [`additionalSuites`](docs/multi-suite-coverage.md). The original primary command remains required. The recorder runs every configured suite on one unchanged committed checkout, retains individual provenance, and publishes combined coverage only when all pass. Already completed native reports cannot be retroactively attested.
+
 In the target root create `.crap.json`. For example, for a Jest project:
 
 ```json
@@ -292,7 +298,7 @@ CRAP stands for **Change Risk Anti-Patterns**. It estimates how risky a function
 
 `CRAP = complexity² × (1 − covered / executable)³ + complexity`. Up to 30 is acceptable, above 30 through 60 is high, above 60 is critical. A function with complexity 16 and 12/24 lines covered scores 48. The server keeps the raw fraction for classification. Missing, stale, differently designated or insufficient evidence produces a null score.
 
-Tree-sitter WASM grammars locate implementations, methods and closures. Complexity starts at one; conditional branches, loops, catches, non-default switch cases, ternaries and supported short-circuit expressions add paths. Nested function decisions belong to the nested function. Complexity ≥10 and nesting ≥4 are separate structural findings, available without coverage. Nesting evidence identifies the deepest line. Counts are a documented syntax heuristic, not proof of behavior. The supported grammars can lag new language syntax; parse failures appear under skipped files. Stable IDs follow a file, qualified symbol and rule through line shifts. Renames and reordered anonymous/overloaded siblings can change identity.
+Tree-sitter WASM grammars locate implementations, methods and closures. Complexity starts at one; conditional branches, loops, catches, non-default switch cases, ternaries and supported short-circuit expressions add paths. Nested function decisions belong to the nested function. Complexity ≥10 and nesting ≥4 are separate structural findings, available without coverage. Nesting evidence identifies the deepest line. Counts are a documented syntax heuristic, not proof of behavior. The supported grammars can lag new language syntax; parse failures appear under skipped files. Bundled TypeScript/TSX support includes arrays of inline import types such as `readonly import("./types.js").Item[]`; [grammar provenance, rebuild steps and remaining syntax limits](tools/grammars/README.md) are documented. Core and enabled optional grammar versions are part of the analysis policy and coverage fingerprint. After a grammar upgrade, run fresh checks and capture a new baseline; historical snapshots are preserved, and comparisons across different parser policies are refused. Stable IDs follow a file, qualified symbol and rule through line shifts. Renames and reordered anonymous/overloaded siblings can change identity.
 
 The denominator uses the producer's measured lines within the function, excluding nested function ranges. Multiple hits for a line count once. For a one-line callback sharing a line, LCOV can supply an independent function execution counter (`FN` + `FNDA`). The recorder requires a measured line, a unique parsed function and one uniquely matched counter at that start line. Zero calls mean 0/1 lines covered, even when the enclosing line ran. Without a unique match the callback remains unscored; line hits alone cannot establish callback execution. Multi-line percentages are never inferred from entry counts. Different instrumentation can disagree; only compare designated-suite results under the same policy.
 

@@ -1,3 +1,4 @@
+import { coverageSuiteName } from "./coverage-plan.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { setImmediate as yieldTurn } from "node:timers/promises";
@@ -94,7 +95,7 @@ function start(
     at: new Date().toISOString(),
     input,
     policy: policy(repo),
-    suite: repo.config.suite,
+    suite: coverageSuiteName(repo),
     run: run?.run ?? null,
     runAt: run?.at ?? null,
     files: 0,

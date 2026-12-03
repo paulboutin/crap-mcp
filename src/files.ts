@@ -1,3 +1,4 @@
+import { additionalSuite } from "./coverage-plan.ts";
 import { createHash, randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import {
@@ -11,7 +12,7 @@ import {
 } from "node:fs";
 import { join, dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { experiments } from "./experiments.ts";
-import { adapter, languageFor } from "./languages.ts";
+import { grammarVersions, languageFor } from "./languages.ts";
 import { z } from "zod";
 
 export const digest = (data: string | Buffer) =>
@@ -71,6 +72,7 @@ export const configSchema = z
   .object({
     suite: z.string().min(1).default("unit"),
     experiments: experiments.optional(),
+    additionalSuites: z.array(additionalSuite).min(1).max(10).optional(),
     checks: z.array(z.array(z.string().min(1)).min(1)).optional(),
     report: z.string().min(1).optional(),
     command: z.array(z.string().min(1)).min(1).optional(),
@@ -180,8 +182,9 @@ export function policy(repo: Repo) {
       repo.config.suite,
       repo.config.command,
       repo.config.exclude,
+      ...(repo.config.additionalSuites ? [repo.config.additionalSuites] : []),
       ...repo.omitDirectories.map((path) => "omit:" + path),
-      ...repo.packs.map((id) => adapter(id).version),
+      ...grammarVersions(repo.packs),
     ]),
   );
 }

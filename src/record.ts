@@ -1,4 +1,12 @@
 #!/usr/bin/env node
+import {
+  recordMultiple,
+  SuiteFailed,
+  type SuiteProgress,
+} from "./coverage-multi.ts";
+
+export { SuiteFailed } from "./coverage-multi.ts";
+
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { join, resolve } from "node:path";
@@ -14,13 +22,12 @@ function stamp(file: string) {
   return [s.ino, s.mtimeNs, s.ctimeNs].join(":");
 }
 
-export class SuiteFailed extends Error {}
-
 export function record(
   repo: Repo,
   report: string,
   command: string,
   args: string[],
+  progress?: SuiteProgress,
 ) {
   if (
     JSON.stringify([command, ...args]) !== JSON.stringify(repo.config.command)
@@ -29,6 +36,18 @@ export function record(
       "Command must match the designated suite command in .crap.json",
     );
 
+  if (repo.config.additionalSuites)
+    return recordMultiple(repo, report, progress);
+
+  return recordSingle(repo, report, command, args);
+}
+
+function recordSingle(
+  repo: Repo,
+  report: string,
+  command: string,
+  args: string[],
+) {
   const file = resolve(repo.root, report),
     before = stamp(file),
     snapshot = fingerprint(repo);

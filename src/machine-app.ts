@@ -1,3 +1,4 @@
+import { coverageSuiteName } from "./coverage-plan.ts";
 import { projectSettings, applyPolicy, edit } from "./quality-policy.ts";
 import { shareProject } from "./project-learning.ts";
 import { z } from "zod";
@@ -61,7 +62,7 @@ export function machineApp(projects: Projects) {
     const repo = projects.repo(req.params.project);
     res.json({
       ...projectSettings(repo),
-      suite: repo.config.suite,
+      suite: coverageSuiteName(repo),
       report: repo.config.report ?? "coverage/lcov.info",
       runs: recentRuns(repo),
     });

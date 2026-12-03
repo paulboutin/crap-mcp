@@ -62,6 +62,45 @@ function checkLabel(state = "unmeasured") {
   return "⚪ " + state.charAt(0).toUpperCase() + state.slice(1);
 }
 
+function nativeChecksMarkdown(run: CheckRun | undefined) {
+  if (!run?.tools.length) return [];
+
+  return [
+    "",
+    "### Native checks",
+    "",
+    "Suite " + literal(run.suite) + " · " + literal(run.at),
+    "",
+    "| Configured command | Result |",
+    "| :--- | :--- |",
+    ...run.tools.map((tool) => {
+      const passed = tool.status === 0 && tool.error === null;
+
+      return `| ${symbolCell(tool.name)} | ${checkLabel(passed ? "passed" : "failed")} |`;
+    }),
+    "",
+    "These results cover only the listed commands. They do not establish coverage or whole-application correctness.",
+  ];
+}
+
+function coverageSuitesMarkdown(run: CheckRun | undefined) {
+  if (!run?.coverageSuites?.length) return [];
+
+  return [
+    "",
+    "### Coverage suites",
+    "",
+    "| Suite | Result | Source files | Report |",
+    "| :--- | :--- | ---: | :--- |",
+    ...run.coverageSuites.map(
+      (suite) =>
+        `| ${symbolCell(suite.suite)} | ${checkLabel(suite.status)} | ${suite.files ?? "—"} | ${symbolCell(suite.report)} |`,
+    ),
+    "",
+    "Combined coverage requires every configured suite on the same unchanged HEAD and inputs. Parser omissions remain unassessed.",
+  ];
+}
+
 export function sessionMarkdown(
   summary: ReturnType<typeof sessionSummary>,
   unassessed: number,
@@ -78,6 +117,8 @@ export function sessionMarkdown(
     `**Project check** ${checkLabel(latest?.outcome)} · **Finding changes** ${summary.changes}`,
     "",
     `Functions removed **${summary.removed}** · Files unassessed **${unassessed}**`,
+    ...nativeChecksMarkdown(latest),
+    ...coverageSuitesMarkdown(latest),
   ];
 
   if (summary.functions.length) {

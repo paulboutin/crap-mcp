@@ -1,3 +1,4 @@
+import type { SuiteAttempt } from "./coverage-attestation.ts";
 import type { Trial } from "./experiments.ts";
 import { randomUUID } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -32,6 +33,9 @@ export function measurements(s: Snapshot, targets: Targets) {
 }
 
 export interface CheckRun {
+  coverageSuites?: SuiteAttempt[];
+  evidenceVersion?: 1;
+  evidence?: { input: string; checkedInput: string; policy: string };
   attempt?: string;
   checkpoint?: number;
   phase?: string;
