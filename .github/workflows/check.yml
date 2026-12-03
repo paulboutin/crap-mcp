@@ -15,6 +15,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Audit dependencies for high and critical advisories
+        run: npm audit --audit-level=high
       - name: Lint, test and review through MCP
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
