@@ -13,11 +13,12 @@ After installation, open your project in your coding agent and give it one of th
 | Review a patch for change risk | `Use $crap-development-review to review my patch.` | [Development review](https://paulboutin.github.io/crap-mcp/skills/development-review/) |
 | Inspect application security | `Use $crap-security-review to assess this checkout.` | [Security review](https://paulboutin.github.io/crap-mcp/skills/security-review/) |
 | Check accessibility, contrast and color vision | `Use $crap-accessibility-review to check this UI.` | [Accessibility review](https://paulboutin.github.io/crap-mcp/skills/accessibility-review/) |
+| Review workload capacity, latency and reliability | `Use $crap-operational-review to review my workload evidence.` | [Operational health](docs/operational-health.md) |
 | Pick a maintenance task | `Use $crap-backlog-triage to pick one cleanup.` | [Backlog triage](https://paulboutin.github.io/crap-mcp/skills/backlog-triage/) |
 
 In Claude Code, invoke the same skill with a slash, such as `/crap-security-review`. In OpenCode, ask “Use the crap-security-review skill on this checkout.”
 
-## The five scores
+## Read the scores
 
 | Score | How to read it | Where to start |
 | --- | --- | --- |
@@ -26,6 +27,8 @@ In Claude Code, invoke the same skill with a slash, such as `/crap-security-revi
 | Application security | Higher is better, up to 100. Each enabled OWASP-mapped source match carries a penalty. | [Security score guide](https://paulboutin.github.io/crap-mcp/scores/security/) |
 | Accessibility | Higher is better, up to 100. The report counts known passes and failures and lists pending checks. | [Accessibility score guide](https://paulboutin.github.io/crap-mcp/scores/accessibility/) |
 | Colorblind | Higher is better, up to 100. Each measured pair must meet its contrast target in all three color vision simulations to earn a pass. | [Colorblind score guide](https://paulboutin.github.io/crap-mcp/scores/colorblind/) |
+
+Operational health adds three independent workload scores: **Scalability, Performance and Reliability**, each 0–100, higher is better. Import measurements from a separately authorized harness; missing evidence stays unrated. Configure a workload in project settings and use the [operational review workflow](docs/operational-health.md).
 
 Original code and documentation are available under the [MIT license](LICENSE). See the [contributing guide](CONTRIBUTING.md) for local setup and pull requests, and [third-party notices](THIRD_PARTY_NOTICES.md) for vendored components and language packs.
 
@@ -100,6 +103,12 @@ node ~/.local/share/crap-mcp/current/dist/project-check.js "Covered the empty-in
 ```
 
 The checker runs the bundled Oxlint rules on JS/TS, any opted-in native linters and the project's extra checks, then wraps the designated test command with the coverage recorder. Set `report` in `.crap.json` when the report path differs from `coverage/lcov.info`. The optional `checks` field accepts argument arrays, e.g. `"checks": [["npm", "run", "typecheck"]]`. These commands run from the target checkout when the agent or developer invokes the CLI. For a foreground installation, use `node /path/to/crap-mcp/dist/project-check.js "attempt"`. Standard Oxlint correctness defaults also apply. Native linters use their own project configuration.
+
+The CLI records its Node executable, version and architecture and prepends that executable's directory to child `PATH`. Select the intended native Node before installing dependencies and invoking the checker; npm and test workers then keep that runtime even when the shell has another Node earlier in its original path.
+
+Each attempt retains immutable checkpoints before the potentially blocking stages. History shows the latest checkpoint for each attempt, while earlier checkpoint files remain available. An interrupted attempt stays incomplete, with its last phase and any test result already observed; only a finished attempt has `completedAt`. This does not turn an incomplete suite into coverage evidence or replace the designated command.
+
+Independent files use fresh parser state and a five-second cooperative parsing budget. Security and accessibility checks also run in separate processes with a two-minute deadline, so an unresponsive native grammar cannot block check recording indefinitely. A timed-out parse is unassessed; a whole-check timeout records an incomplete source check without inventing file-level results or a passing score. These limits do not shorten the designated test suite.
 
 Each attempt logs its note, time, commit, suite, policy ID, available lint counts by rule, native command exit status, coverage receipt, measured lines/functions, highest CRAP and target violations. Failed tests log a failed attempt without borrowing an earlier score. Missing coverage or a partial scan yields incomplete evidence. The checker exits nonzero for failed or incomplete runs. The dashboard and `get_project_settings` show the latest 30 attempts. Compare runs with the same suite and policy and use the function diff for attribution. This is local, retrievable feedback for the next agent session. Rules change through explicit settings edits.
 
