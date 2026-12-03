@@ -94,6 +94,26 @@
   ],
   "lessons": [
     {
+      "before": "2026-12-03T19:16:24.625Z",
+      "after": "2026-12-03T19:37:54.139Z",
+      "finding": "Pinned report pages reread the full snapshot; restarting a server rewrote an existing snapshot timestamp under its original ID.",
+      "conclusion": "Three alternating local before/after pairs completed all 720 requests. Snapshot byte retention failed 3/3 before and passed 3/3 after atomic first-write retention. Pinned pages now reuse the held snapshot object. Per-run p95 ranges overlapped (8.86–12.08 ms before; 8.05–10.30 ms after), so no repeatable tail-latency improvement is claimed. Sampled peak RSS was 217.3–223.7 MiB before versus 203.1–203.3 MiB after. Both versions met provisional latency budgets; numeric operational scores remained 100, but the prior integrity failure blocked qualification. Privacy/reset, external effects and maximum capacity remain unmeasured. Evidence starts at 58407a13df21ed7c9463c25992636ddb060bfbd8e8aac869ea8987ba2580ee98 and ends at fd1f39b128289702effc449b1a7fb2951a9bc4b51ee7e09335fcf55c6afe6f15.",
+      "nextRule": "Keep snapshot byte-retention across restart and pinned-object reuse as regression assertions in snapshot-retention.test.ts. Keep scheduled-arrival latency, every offered attempt, failed startup artifacts and protocol mismatch refusal in operational-collector.test.ts. Preserve fixed thresholds; rerun before/after with identical collector hashes rather than treating lower CRAP or a saturated score as runtime proof.",
+      "evidence": [
+        "Suite unit: passed · check passed",
+        "Before 2026-12-03T19:16:24.625Z (passed, unit tests passed) → after 2026-12-03T19:37:54.139Z (passed)",
+        "Highest measured CRAP: 23.59 → 23.59 (795/795 → 848/848 functions scored)",
+        "Replay 48 TypeScript functions · qa: passed → passed",
+        "Parse the fixture ten times · benchmark: passed → passed",
+        "Median 19.41 ms across 5 samples (previous 19.50 ms, change -0.09 ms)",
+        "Session health: 9.9/10\n57/57 remaining affected functions scored; 0 removed; 0 files unassessed.\nFinding changes: none.\nCRAP (lower is better, high above 30) · src/service.ts:84 · Desk.base: 8.00 → 9.00\nCRAP (lower is better, high above 30) · src/operational-score.ts:330 · compareOperational.resources.arrow_function: 2.00 → 1.00\nCRAP (lower is better, high above 30) · src/scan.ts:185 · scan: 8.00 → 8.00"
+      ],
+      "beforeSnapshot": "8271729e1af63285899d86e8ffe24f980525badb30eea256f28509d02f86133f",
+      "afterSnapshot": "f635f5b42c26febe241c74d842c7d1608d043e9c464a3d2e95d6fbd296de1cf7",
+      "beforeCommit": "3a67daa808bfb56e6faab5c3925425a62292e471",
+      "afterCommit": "3a67daa808bfb56e6faab5c3925425a62292e471"
+    },
+    {
       "before": "2026-11-19T21:41:06.011Z",
       "after": "2026-11-19T21:43:27.643Z",
       "finding": "The operational evidence mode enum omitted deployed development workloads, preventing accurate imports without relabeling their execution environment.",
