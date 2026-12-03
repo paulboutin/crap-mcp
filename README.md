@@ -328,4 +328,6 @@ The scan runs the project’s configured Oxlint rules and two additional TypeScr
 
 ### Repeatable operational dogfood
 
+An [optional operational CI gate](docs/operational-ci.md) can enforce committed workload budgets and reject incomplete or mismatched evidence. Run it manually in GitHub Actions, or opt in to automatic runs with `CRAP_OPERATIONAL_CI=true`. It retains scoped decisions and raw artifacts without converting missing guarantees into passing scores.
+
 Use the [local MCP workload collector](docs/operational-dogfood.md) to measure report latency, observe memory and throughput, and verify recovery after restarting its own disposable server. It retains real before/after artifacts and produces dashboard and in-chat comparisons. `npm run operational:dogfood -- init` configures its project policy; collection is an explicit command and never runs when requesting a score. Scalability and untested guarantees remain unmeasured.

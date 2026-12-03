@@ -7,7 +7,7 @@ type Axis = OperationalReport["axes"][number];
 
 type Metric = Axis["metrics"][number];
 
-function cell(value: string) {
+export function cell(value: string) {
   return value
     .replace(/[&<>|`*_[\]\\]/g, (c) => "&#" + c.charCodeAt(0) + ";")
     .replace(/\s+/g, " ");

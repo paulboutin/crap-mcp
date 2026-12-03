@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "workload": "mcp-pinned-pages-v1",
+  "axes": [
+    { "axis": "performance", "minimumScore": 100 },
+    { "axis": "reliability", "minimumScore": 100 }
+  ],
+  "allowUnmeasuredGates": [
+    { "gate": "external-effects", "reason": "The isolated read-only MCP fixture does not measure external effects." },
+    { "gate": "privacy-reset", "reason": "The isolated report workload does not exercise identity resets or privacy boundaries." }
+  ],
+  "regressions": []
+}

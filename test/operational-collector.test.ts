@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
   mkdirSync,
   mkdtempSync,
@@ -29,12 +29,17 @@ import {
 } from "../src/operational-collection.ts";
 import { localClient, callLocal, readPage } from "../src/operational-client.ts";
 import { dogfoodPolicy, dogfoodProtocol } from "../src/operational-protocol.ts";
+import { operationalEvidence } from "../src/operational-schema.ts";
 import {
   operationalScores,
   compareOperational,
 } from "../src/operational-score.ts";
 import { digest, git, repository } from "../src/files.ts";
 import { qualityPolicy, updatePolicy } from "../src/quality-policy.ts";
+import {
+  checkOperationalGate,
+  runOperationalCI,
+} from "../src/operational-ci-run.ts";
 
 function directory(t: TestContext) {
   const root = mkdtempSync(join(tmpdir(), "crap-collector-test-"));
@@ -147,6 +152,10 @@ function archivedTarget(t: TestContext) {
   execFileSync("tar", ["-x", "-C", root], { input: archive });
   // Exercise the working implementation while committing an isolated target.
   cpSync(resolve("src"), join(root, "src"), { recursive: true });
+  cpSync(
+    resolve(".crap-operational-ci.json"),
+    join(root, ".crap-operational-ci.json"),
+  );
   writeFileSync(join(root, ".git/info/exclude"), "/node_modules\n");
   symlinkSync(resolve("node_modules"), join(root, "node_modules"), "dir");
   initializeDogfood(repository(root));
@@ -159,7 +168,17 @@ test("real collector builds a committed MCP, imports measured reports and retain
   const root = archivedTarget(t),
     repo = repository(root);
 
-  const result = await collectDogfood(repo, root);
+  const collected = await runOperationalCI(repo, "collect");
+  assert.ok("snapshot" in collected, JSON.stringify(collected));
+  const directory = join(collected.directory, "collection");
+
+  const result = {
+    directory,
+    evidence: operationalEvidence.parse(
+      JSON.parse(readFileSync(join(directory, "evidence.json"), "utf8")),
+    ),
+  };
+
   assert.equal(result.evidence.status, "completed");
   assert.equal(result.evidence.attempts.offered, 120);
   assert.equal(result.evidence.attempts.completed, 120);
@@ -207,6 +226,39 @@ test("real collector builds a committed MCP, imports measured reports and retain
     );
 
     assert.equal(compared.comparison.comparable, true);
+    const gate = checkOperationalGate(repo, imported.snapshot);
+
+    const cli = spawnSync(
+      process.execPath,
+      [resolve("dist/operational-ci.js"), "check", imported.snapshot],
+      { cwd: root, encoding: "utf8" },
+    );
+
+    assert.equal(cli.status, gate.passed ? 0 : 1, cli.stderr);
+    const decision = JSON.parse(cli.stdout);
+    assert.equal(decision.snapshot, imported.snapshot);
+    assert.ok(
+      readFileSync(join(decision.directory, "report.md"), "utf8").includes(
+        "Operational health",
+      ),
+    );
+    writeFileSync(join(root, "dist/server.js"), "// Different build\n", {
+      flag: "a",
+    });
+    assert.ok(
+      checkOperationalGate(repo, imported.snapshot).failures.includes(
+        "Built artifact differs from evidence",
+      ),
+    );
+    writeFileSync(join(root, "uncommitted.txt"), "dirty");
+    const dirty = await runOperationalCI(repo, "check", imported.snapshot);
+    assert.equal(dirty.passed, false);
+    assert.ok(
+      readFileSync(join(dirty.directory, "error.json"), "utf8").includes(
+        "clean committed",
+      ),
+    );
+    rmSync(join(root, "uncommitted.txt"));
     assert.equal(
       compareOperational(result.evidence, {
         ...result.evidence,
