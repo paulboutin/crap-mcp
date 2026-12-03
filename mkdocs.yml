@@ -36,6 +36,7 @@ nav:
   - Score guides:
       - Function CRAP: scores/function-crap.md
       - Session health: scores/session-health.md
+      - Scalability, performance and reliability: scores/operational.md
       - Application security: scores/security.md
       - Accessibility: scores/accessibility.md
       - Colorblind score: scores/colorblind.md

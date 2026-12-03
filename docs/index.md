@@ -28,6 +28,12 @@ Choose the job you want your coding agent to do. A skill selects the MCP tools, 
 
     `Use $crap-backlog-triage to pick one cleanup.`
 
+-   **[Review workload health](operational-health.md)**
+
+    Compare imported workload evidence with project targets. Get separate **Scalability**, **Performance** and **Reliability** scores, raw metrics and explicit evidence gaps.
+
+    `Use $crap-operational-review to review my workload evidence.`
+
 </div>
 
 These prompts use Codex syntax. In Claude Code, invoke the same skill with a slash, such as `/crap-security-review`. In OpenCode, ask “Use the crap-security-review skill on this checkout.”
@@ -41,5 +47,8 @@ These prompts use Codex syntax. In Claude Code, invoke the same skill with a sla
 | [Application security](scores/security.md) | Which enabled security patterns did the source scan find, and how much did each affect the score? |
 | [Accessibility](scores/accessibility.md) | How many evaluated source checks passed, and what still requires a person to check the running interface? |
 | [Colorblind score](scores/colorblind.md) | Which color pairs retained enough contrast under all three color vision simulations? |
+| [Scalability](scores/operational.md) | What sustainable workload capacity or headroom has actually been measured? |
+| [Performance](scores/operational.md) | How do observed latency and efficiency compare with this workload's targets? |
+| [Reliability](scores/operational.md) | What failure or recovery behavior has been measured, and which integrity checks remain incomplete? |
 
-The three review skills can return a chat card and a local HTML report. Open a finding to see its lines, scoring effect, possible impact, repair, and verification step. [Walk through a finding](findings.md).
+The review skills can return a chat card and a local HTML report. Open a finding to see its lines, scoring effect, possible impact, repair, and verification step. [Walk through a finding](findings.md).

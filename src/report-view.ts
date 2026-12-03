@@ -1031,12 +1031,12 @@ export type SourceReport = Pick<
 
 function standaloneSource(doc: Document, r: SourceReport) {
   const id = r.operational
-    ? "operational-report"
+    ? "operational-family"
     : r.security
       ? "security-score"
       : "access-score";
 
-  const section = byId(doc, id).closest("section")!;
+  const section = byId(doc, id).closest("#operational-family, section")!;
 
   for (const panel of doc.querySelectorAll("main > :not(.intro)")) {
     if (panel !== section) panel.remove();
@@ -1058,7 +1058,7 @@ export function renderReport(
   doc: Document,
   r: Report | RecordedCheck | SourceReport,
 ) {
-  byId(doc, "operational-report").closest("section")!.hidden = !(
+  byId(doc, "operational-family").hidden = !(
     "operational" in r && r.operational
   );
 
@@ -1140,7 +1140,10 @@ function operationalPanel(doc: Document, report: Report["operational"]) {
       ),
     );
 
-  for (const axis of report.axes) panel.append(operationalAxis(doc, axis));
+  const axes = byId(doc, "operational-axes");
+  axes.replaceChildren();
+
+  for (const axis of report.axes) axes.append(operationalAxis(doc, axis));
 
   panel.append(
     element(
@@ -1168,9 +1171,14 @@ function operationalAxis(
         axis.upper.toFixed(1)
       : axis.score.toFixed(1) + "/100";
 
-  const section = details(
-    doc,
-    axis.axis + ": " + score + (axis.score === null ? "" : " · measured score"),
+  const title = axis.axis[0].toUpperCase() + axis.axis.slice(1);
+  const section = element(doc, "section", "");
+  section.id = "operational-" + axis.axis;
+  section.className = "panel operational-axis";
+  section.setAttribute("aria-label", title);
+  section.append(
+    element(doc, "small", "OPERATIONAL SCORE · HIGHER IS BETTER"),
+    element(doc, "h2", title + " · " + score),
   );
 
   section.append(
@@ -1180,12 +1188,11 @@ function operationalAxis(
       axis.measured +
         "/" +
         axis.total +
-        " metrics · " +
+        " metrics measured · " +
         axis.evidencePercent.toFixed(1) +
         "% weighted evidence",
     ),
   );
-  section.open = true;
 
   const qualification =
     axis.qualification.state === "unmeasured"
@@ -1204,7 +1211,8 @@ function operationalAxis(
         "p",
         m.label +
           ": " +
-          (m.raw ?? "unmeasured") +
+          (m.raw?.toLocaleString("en-US", { maximumSignificantDigits: 6 }) ??
+            "unmeasured") +
           " " +
           m.unit +
           " · target " +

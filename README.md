@@ -1,6 +1,6 @@
 # CRAP Score MCP
 
-Use **agent skills** to review a Git checkout for **code quality, OWASP-mapped application security, WCAG and Section 508 accessibility, and color vision**. The skills run a local MCP server and bring the results back into your coding session, with source lines, scorecards and detailed finding reports.
+Use **agent skills** to review a Git checkout for **code quality, OWASP-mapped application security, WCAG and Section 508 accessibility, color vision, and measured workload health**. The skills run a local MCP server and bring the results back into your coding session, with source lines, scorecards and detailed finding reports.
 
 **[Open the documentation](https://paulboutin.github.io/crap-mcp/)** · [Install and connect](https://paulboutin.github.io/crap-mcp/getting-started/)
 
@@ -28,7 +28,23 @@ In Claude Code, invoke the same skill with a slash, such as `/crap-security-revi
 | Accessibility | Higher is better, up to 100. The report counts known passes and failures and lists pending checks. | [Accessibility score guide](https://paulboutin.github.io/crap-mcp/scores/accessibility/) |
 | Colorblind | Higher is better, up to 100. Each measured pair must meet its contrast target in all three color vision simulations to earn a pass. | [Colorblind score guide](https://paulboutin.github.io/crap-mcp/scores/colorblind/) |
 
-Operational health adds three independent workload scores: **Scalability, Performance and Reliability**, each 0–100, higher is better. Import measurements from a separately authorized harness; missing evidence stays unrated. Configure a workload in project settings and use the [operational review workflow](docs/operational-health.md).
+## Scalability, Performance and Reliability
+
+The dashboard gives each operational score its own section, alongside Security and Accessibility. Each score runs from **0 to 100, higher is better**, with its measured metric count, raw observations, targets, samples and qualification. There is no combined operational grade.
+
+| Score | What it measures | What the bundled local experiment measures |
+| :--- | :--- | :--- |
+| **Scalability** | Sustainable capacity or headroom for a named workload under its required service targets. | **Unrated**: the local experiment does not measure maximum capacity. |
+| **Performance** | Configured latency or efficiency metrics, such as p95/p99 request latency. | Scheduled-arrival latency across 120 local report requests. |
+| **Reliability** | Configured failure or recovery metrics, supported by integrity and fault evidence. | One isolated server restart and report recovery; snapshot retention is checked separately. |
+
+A score measures how eligible observations compare with the project's chosen targets and failure thresholds. Each metric contributes its configured weight. **100/100 means the measured metrics meet those targets**; it is not a production guarantee. Scores saturate at 100, so two runs can both score 100 while raw latency worsens.
+
+Measurement and qualification are separate. A section can show **Performance · 100/100** while **Qualification: incomplete evidence** lists missing privacy/reset or external-effects checks. Failed integrity checks block qualification even when latency is good. Missing, stale or rejected metric evidence stays **Unrated** with explicit reasons and bounds; it is never counted as zero.
+
+Configure the workload in **Project settings → Operational health** and use `$crap-operational-review` to inspect or compare imported evidence. The skill does not start production load or fault tests just because you request a score. Fresh imports populate that checkout's live report; baseline selection is explicit and retains earlier snapshots.
+
+See the [operational score guide](docs/scores/operational.md) for formulas, examples and interpretation, the [review workflow](docs/operational-health.md) for configuration and imports, and the [optional CI gate](docs/operational-ci.md) for enforcing declared budgets.
 
 Original code and documentation are available under the [MIT license](LICENSE). See the [contributing guide](CONTRIBUTING.md) for local setup and pull requests, and [third-party notices](THIRD_PARTY_NOTICES.md) for vendored components and language packs.
 
@@ -73,7 +89,7 @@ The last step runs Oxlint, builds the server, records coverage from passing test
 
 ## Install once for all your projects (macOS)
 
-From one copy of this repository, run `npm run install:machine`. You need Node.js 24.12+, npm, Git, and Python 3. The installer detects Codex, Claude Code and OpenCode on PATH. The installer builds a private runtime under `~/.local/share/crap-mcp`, starts one per-user launchd service at login, connects detected clients to the same HTTP endpoint, and links the CRAP, security and accessibility skills in the user skill directories. Rerun the installer from an updated checkout to upgrade. Target projects need no copy of this server, dependencies or Codex config. If a project has an old project-local `crap_score` stdio override, remove that override to use the machine connection.
+From one copy of this repository, run `npm run install:machine`. You need Node.js 24.12+, npm, Git, and Python 3. The installer detects Codex, Claude Code and OpenCode on PATH. The installer builds a private runtime under `~/.local/share/crap-mcp`, starts one per-user launchd service at login, connects detected clients to the same HTTP endpoint, and links the CRAP, security, accessibility and operational review skills in the user skill directories. Rerun the installer from an updated checkout to upgrade. Target projects need no copy of this server, dependencies or Codex config. If a project has an old project-local `crap_score` stdio override, remove that override to use the machine connection.
 
 Use the same skills in each harness. In Claude Code run `/crap-development-review` or `/crap-backlog-triage`. In OpenCode ask “Use the crap-development-review skill on this checkout.” In Codex use `$crap-development-review`. The installer links one canonical copy into `~/.agents/skills` and Claude Code’s `~/.claude/skills` (or `CLAUDE_CONFIG_DIR/skills`). OpenCode also discovers the shared agents directory. If you install another client later, run `bash ~/.local/share/crap-mcp/current/scripts/connect-clients.sh`. For a foreground service, point each client's HTTP MCP entry at its `/mcp` endpoint and install the skill folders in that client’s supported skill directory.
 

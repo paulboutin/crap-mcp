@@ -648,8 +648,8 @@ test("HTTP MCP imports and renders per-project operational scores in dashboard a
 
   renderReport(dom.window.document, current);
   assert.match(
-    dom.window.document.getElementById("operational-report")!.textContent!,
-    /scalability: 100.0\/100/,
+    dom.window.document.getElementById("operational-axes")!.textContent!,
+    /Scalability · 100.0\/100/,
   );
   // Exercise the rendered states, including numeric scores with missing gates.
   const pending = workloadEvidence();
@@ -670,14 +670,14 @@ test("HTTP MCP imports and renders per-project operational scores in dashboard a
     {
       evidence: pending,
       problems: [],
-      score: "100.0/100 · measured score",
+      score: "100.0/100",
       qualification: "incomplete evidence",
       reason: "privacy-reset",
     },
     {
       evidence: blocked,
       problems: [],
-      score: "100.0/100 · measured score",
+      score: "100.0/100",
       qualification: "blocked",
       reason: "accepted-data",
     },
@@ -705,14 +705,14 @@ test("HTTP MCP imports and renders per-project operational scores in dashboard a
     {
       evidence: below,
       problems: [],
-      score: "75.0/100 · measured score",
+      score: "75.0/100",
       qualification: "measured-below-target",
       reason: "misses mandatory target",
     },
     {
       evidence: workloadEvidence(),
       problems: [],
-      score: "100.0/100 · measured score",
+      score: "100.0/100",
       qualification: "target-qualified",
       reason: "2000000 samples",
     },
@@ -729,29 +729,45 @@ test("HTTP MCP imports and renders per-project operational scores in dashboard a
 
     renderReport(dom.window.document, { ...current, operational });
 
-    const axis = dom.window.document.querySelectorAll(
-      "#operational-report details",
-    )[1];
-
-    assert.ok(
-      axis.hasAttribute("open"),
-      "metrics and qualification are visible without expanding",
+    const axis = dom.window.document.getElementById("operational-performance")!;
+    assert.equal(axis.tagName, "SECTION");
+    assert.equal(axis.getAttribute("aria-label"), "Performance");
+    assert.equal(
+      axis.closest("details"),
+      null,
+      "scores and metrics are never collapsed",
     );
     assert.ok(
-      axis.querySelector("summary")!.textContent!.includes(scenario.score),
+      !dom.window.document.getElementById("operational-family")!.hidden,
     );
-    assert.ok(
-      !axis.querySelector("summary")!.textContent!.includes("unmeasured"),
-    );
+    assert.ok(axis.querySelector("h2")!.textContent!.includes(scenario.score));
+    assert.ok(!axis.querySelector("h2")!.textContent!.includes("unmeasured"));
     assert.ok(
       axis.textContent!.includes("Qualification: " + scenario.qualification),
     );
     assert.ok(axis.textContent!.includes(scenario.reason));
     assert.equal(
       operational.axes[1].score !== null,
-      scenario.score.includes("measured score"),
+      scenario.score !== "Unrated",
     );
   }
+
+  // Standalone chat reports retain all three sections and the shared provenance.
+  renderReport(dom.window.document, {
+    sourceSnapshot: report.snapshot!,
+    operational: report,
+  });
+  assert.equal(
+    dom.window.document.querySelectorAll("#operational-axes > section").length,
+    3,
+  );
+  assert.ok(
+    dom.window.document
+      .getElementById("operational-report")!
+      .textContent!.includes(report.snapshot!),
+  );
+  assert.equal(dom.window.document.getElementById("security-score"), null);
+  dom.window.close();
 
   assert.match(
     await (await fetch(base + "/settings")).text(),
