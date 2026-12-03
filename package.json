@@ -27,7 +27,8 @@
     "install:machine": "bash scripts/install-machine.sh",
     "machine": "npm run build && node dist/machine.js",
     "prove:packs": "npm run build && node scripts/prove-packs.mjs",
-    "prove:native": "npm run build && node scripts/prove-native-suites.mjs"
+    "prove:native": "npm run build && node scripts/prove-native-suites.mjs",
+    "operational:dogfood": "node dist/operational-dogfood.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

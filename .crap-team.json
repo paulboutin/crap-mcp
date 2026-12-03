@@ -1,6 +1,58 @@
 {
   "version": 1,
   "settings": {
+    "operational": {
+      "version": 1,
+      "profile": "Local MCP report experiment v1",
+      "sourceRules": [],
+      "workload": "mcp-pinned-pages-v1",
+      "maxAgeSeconds": 86400,
+      "minDurationSeconds": 10,
+      "confidence": 0.95,
+      "axes": {
+        "scalability": [],
+        "performance": [
+          {
+            "id": "page-p95",
+            "label": "Scheduled-arrival page latency p95",
+            "weight": 0.5,
+            "unit": "ms",
+            "direction": "lower",
+            "target": 25,
+            "failureThreshold": 250,
+            "mandatory": true,
+            "minSamples": 120,
+            "statistic": "p95"
+          },
+          {
+            "id": "page-p99",
+            "label": "Scheduled-arrival page latency p99",
+            "weight": 0.5,
+            "unit": "ms",
+            "direction": "lower",
+            "target": 50,
+            "failureThreshold": 500,
+            "mandatory": true,
+            "minSamples": 120,
+            "statistic": "p99"
+          }
+        ],
+        "reliability": [
+          {
+            "id": "restart-ms",
+            "label": "One isolated process restart and report recovery",
+            "weight": 1,
+            "unit": "ms",
+            "direction": "lower",
+            "target": 1000,
+            "failureThreshold": 3000,
+            "mandatory": true,
+            "minSamples": 1,
+            "statistic": "scalar"
+          }
+        ]
+      }
+    },
     "maxCrap": 30,
     "minCoverage": 0,
     "rules": [
@@ -28,7 +80,18 @@
     "packs": [],
     "linters": []
   },
-  "changes": [],
+  "changes": [
+    {
+      "at": "2026-12-03T19:28:20.436Z",
+      "added": [
+        "operational/1ad2e7f9d755b7eabc8367f46ead1d4727b958a8c46865662de8f6cc3f50c1a1"
+      ],
+      "removed": [],
+      "maxCrap": 30,
+      "minCoverage": 0,
+      "reason": "Initialize bounded local MCP experiment; thresholds are provisional engineering targets, not production standards"
+    }
+  ],
   "lessons": [
     {
       "before": "2026-11-19T21:41:06.011Z",
