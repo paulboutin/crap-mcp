@@ -1,0 +1,31 @@
+name: Optional operational gate
+on: [workflow_dispatch, pull_request, push]
+permissions:
+  contents: read
+jobs:
+  operational:
+    if: github.event_name == 'workflow_dispatch' || vars.CRAP_OPERATIONAL_CI == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Collect current source and enforce configured budgets
+        run: npm run operational:ci -- collect
+      - name: Retain decisions and raw evidence, including failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: operational-ci
+          path: .crap-local/operational-ci/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14

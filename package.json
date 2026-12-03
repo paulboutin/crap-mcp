@@ -29,7 +29,8 @@
     "prove:packs": "npm run build && node scripts/prove-packs.mjs",
     "prove:native": "npm run build && node scripts/prove-native-suites.mjs",
     "operational:dogfood": "node dist/operational-dogfood.js",
-    "prove:operational": "npm run build && node scripts/prove-operational.mjs"
+    "prove:operational": "npm run build && node scripts/prove-operational.mjs",
+    "operational:ci": "node dist/operational-ci.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

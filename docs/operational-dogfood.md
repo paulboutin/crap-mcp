@@ -83,9 +83,15 @@ it does not relax thresholds.
 
 The printed disposable checkout contains Git-local `negative-controls.json`,
 raw artifacts, individual chat cards and comparison cards. Retain these when
-reviewing a release. This opt-in verification is separate from a future calibrated
-operational CI gate; it does not establish production capacity or a repeatable
+reviewing a release. This verification is separate from the [optional operational CI gate](operational-ci.md);
+it does not establish production capacity or a repeatable
 latency improvement for ordinary code changes.
+
+The proof also exercises that gate with a predeclared 5 ms p95 regression tolerance.
+Its healthy baseline must pass, and the delay, overload and retention controls must
+fail their configured checks. Gate artifacts accompany each observation. Host noise
+can invalidate a proof: preserve the failed run and repeat deliberately without
+loosening thresholds. This is not an automatic retry-until-green workflow.
 
 ## What the protocol measures
 

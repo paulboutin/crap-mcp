@@ -94,6 +94,26 @@
   ],
   "lessons": [
     {
+      "before": "2026-12-03T20:24:10.376Z",
+      "after": "2026-12-03T20:35:58.661Z",
+      "finding": "A numeric operational score alone cannot enforce raw regression budgets, and dependency advisories were not part of CI.",
+      "conclusion": "Updated cross-spawn and ws within existing constraints; npm audit reports zero vulnerabilities and 77 tests pass. An opt-in gate binds clean source/build and requires explicit scope, measurements and baselines. Deterministic tests reject stale, missing, incomplete, failed and incompatible evidence. A first real negative-control run was inconclusive for the injected delay: baseline p95 27 ms missed its 25 ms budget, while the delayed run measured 20 ms. Both artifacts were retained. One unchanged-threshold repeat passed the proof: healthy p95 5 ms passed; injected p95 19 ms failed the 5 ms regression tolerance while both scores remained 100; overload retained four incomplete requests and failed; retention failure failed independently of latency 100. No runtime improvement or calibrated release guarantee is claimed. Source dogfood initially found two shared-line callbacks with insufficient attribution; separated expressions restored 892/892 measured functions.",
+      "nextRule": "Keep dependency audit in CI and deterministic gate refusal tests. Keep raw negative controls and all failed artifacts. Calibrate budgets and variance on the intended runner before opting into automatic enforcement; never retry until green, choose an implicit baseline, relax thresholds after observing a failure, or turn scoped CI success into full operational qualification.",
+      "evidence": [
+        "Suite unit: passed · check passed",
+        "Before 2026-12-03T20:24:10.376Z (passed, unit tests passed) → after 2026-12-03T20:35:58.661Z (passed)",
+        "Highest measured CRAP: 23.59 → 23.59 (863/863 → 892/892 functions scored)",
+        "Replay 48 TypeScript functions · qa: passed → passed",
+        "Parse the fixture ten times · benchmark: passed → passed",
+        "Median 19.44 ms across 5 samples (previous 19.62 ms, change -0.18 ms)",
+        "Session health: 10.0/10\n29/29 remaining affected functions scored; 0 removed; 0 files unassessed.\nFinding changes: none.\nCRAP (lower is better, high above 30) · src/operational-gate.ts:75 · evidenceFailures: absent → 9.00\nCRAP (lower is better, high above 30) · src/operational-gate.ts:101 · faultFailures: absent → 6.00\nCRAP (lower is better, high above 30) · src/operational-ci-run.ts:67 · saveGateReport: absent → 5.00"
+      ],
+      "beforeSnapshot": "8f9c2885e0074deed66cdf6e286817f0cb97ac775d13385fc3634cfd5bcd3b2a",
+      "afterSnapshot": "9d2455063c8e1b1416307d9da655e577098678ced2a03f66dcb8b7b16cd45468",
+      "beforeCommit": "424b0dae80c9d24a9c465d3e6a29b74adccc6645",
+      "afterCommit": "1f7546257f8a36a7cf5dee50e467fa51eaec2db6"
+    },
+    {
       "before": "2026-12-03T19:59:02.524Z",
       "after": "2026-12-03T20:05:57.904Z",
       "finding": "Normalized operational scores can remain 100 while raw latency worsens or snapshot retention fails.",

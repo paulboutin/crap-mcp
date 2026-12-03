@@ -16,6 +16,7 @@ import {
   reportingServer,
 } from "../dist/operational-collection.js";
 import { localClient, callLocal } from "../dist/operational-client.js";
+import { runOperationalCI } from "../dist/operational-ci-run.js";
 
 const root = mkdtempSync(join(tmpdir(), "crap-operational-proof-"));
 
@@ -28,6 +29,17 @@ const archive = execFileSync("git", ["archive", "HEAD"], {
 execFileSync("tar", ["-x", "-C", root], { input: archive });
 
 cpSync(resolve("src"), join(root, "src"), { recursive: true });
+
+const gateConfig = JSON.parse(
+  readFileSync(resolve(".crap-operational-ci.json"), "utf8"),
+);
+
+gateConfig.regressions = [{ metric: "page-p95", absolute: 5, percent: 0 }];
+
+writeFileSync(
+  join(root, ".crap-operational-ci.json"),
+  JSON.stringify(gateConfig, null, 2) + "\n",
+);
 
 git(root, "init", "-b", "main");
 
@@ -79,7 +91,7 @@ function mutate(name, delay, corrupt) {
   git(root, "commit", "-m", "Synthetic negative control: " + name);
 }
 
-async function measure(name, delay, corrupt) {
+async function measure(name, delay, corrupt, baseline) {
   mutate(name, delay, corrupt);
   const result = await collectDogfood(repo, root);
   const session = await localClient(reportingServer, root);
@@ -108,11 +120,19 @@ async function measure(name, delay, corrupt) {
     writeFileSync(join(result.directory, "report.md"), card, { flag: "wx" });
     console.log(name + ": " + imported.snapshot);
 
+    const gate = await runOperationalCI(
+      repo,
+      "check",
+      imported.snapshot,
+      baseline ?? imported.snapshot,
+    );
+
     return {
       name,
       directory: result.directory,
       snapshot: imported.snapshot,
       report,
+      gate,
     };
   } finally {
     await session.client.close();
@@ -120,9 +140,28 @@ async function measure(name, delay, corrupt) {
 }
 
 const healthy = await measure("healthy", 0, false);
-const slower = await measure("12ms blocking delay", 12, false);
-const overloaded = await measure("30ms blocking delay", 30, false);
-const retention = await measure("snapshot overwrite", 0, true);
+
+const slower = await measure(
+  "12ms blocking delay",
+  12,
+  false,
+  healthy.snapshot,
+);
+
+const overloaded = await measure(
+  "30ms blocking delay",
+  30,
+  false,
+  healthy.snapshot,
+);
+
+const retention = await measure(
+  "snapshot overwrite",
+  0,
+  true,
+  healthy.snapshot,
+);
+
 const session = await localClient(reportingServer, root);
 const comparisons = [];
 
@@ -161,6 +200,24 @@ writeFileSync(
 );
 
 assert.equal(healthy.report.evidence.gates["accepted-data"], "passed");
+
+assert.equal(healthy.gate.passed, true, JSON.stringify(healthy.gate));
+
+assert.equal(slower.gate.passed, false);
+
+assert.ok(
+  slower.gate.failures.some((reason) =>
+    reason.startsWith("page-p95: worsening"),
+  ),
+);
+
+assert.equal(overloaded.gate.passed, false);
+
+assert.equal(retention.gate.passed, false);
+
+assert.ok(
+  retention.gate.failures.some((reason) => reason.includes("accepted-data")),
+);
 
 assert.ok(comparisons.every((r) => r.comparison.comparable));
 
