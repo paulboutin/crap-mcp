@@ -651,6 +651,108 @@ test("HTTP MCP imports and renders per-project operational scores in dashboard a
     dom.window.document.getElementById("operational-report")!.textContent!,
     /scalability: 100.0\/100/,
   );
+  // Exercise the rendered states, including numeric scores with missing gates.
+  const pending = workloadEvidence();
+  pending.gates["privacy-reset"] = "unmeasured";
+  pending.gates["external-effects"] = "unmeasured";
+  const blocked = workloadEvidence();
+  blocked.gates["accepted-data"] = "failed";
+  const missing = workloadEvidence();
+  missing.metrics = [];
+  const below = workloadEvidence();
+  below.metrics[1].observation = {
+    kind: "histogram",
+    samples: 2000000,
+    bins: [{ upper: 200, count: 2000000 }],
+  };
+
+  for (const scenario of [
+    {
+      evidence: pending,
+      problems: [],
+      score: "100.0/100 · measured score",
+      qualification: "incomplete evidence",
+      reason: "privacy-reset",
+    },
+    {
+      evidence: blocked,
+      problems: [],
+      score: "100.0/100 · measured score",
+      qualification: "blocked",
+      reason: "accepted-data",
+    },
+    {
+      evidence: missing,
+      problems: [],
+      score: "Unrated",
+      qualification: "incomplete evidence",
+      reason: "Missing metric",
+    },
+    {
+      evidence: null,
+      problems: [],
+      score: "Unrated",
+      qualification: "incomplete evidence",
+      reason: "No evidence imported",
+    },
+    {
+      evidence: workloadEvidence(),
+      problems: ["Stale evidence"],
+      score: "Unrated",
+      qualification: "incomplete evidence",
+      reason: "Stale evidence",
+    },
+    {
+      evidence: below,
+      problems: [],
+      score: "75.0/100 · measured score",
+      qualification: "measured-below-target",
+      reason: "misses mandatory target",
+    },
+    {
+      evidence: workloadEvidence(),
+      problems: [],
+      score: "100.0/100 · measured score",
+      qualification: "target-qualified",
+      reason: "2000000 samples",
+    },
+  ]) {
+    const operational = {
+      ...report,
+      evidence: scenario.evidence,
+      axes: operationalScores(
+        workloadPolicy(),
+        scenario.evidence,
+        scenario.problems,
+      ),
+    };
+
+    renderReport(dom.window.document, { ...current, operational });
+
+    const axis = dom.window.document.querySelectorAll(
+      "#operational-report details",
+    )[1];
+
+    assert.ok(
+      axis.hasAttribute("open"),
+      "metrics and qualification are visible without expanding",
+    );
+    assert.ok(
+      axis.querySelector("summary")!.textContent!.includes(scenario.score),
+    );
+    assert.ok(
+      !axis.querySelector("summary")!.textContent!.includes("unmeasured"),
+    );
+    assert.ok(
+      axis.textContent!.includes("Qualification: " + scenario.qualification),
+    );
+    assert.ok(axis.textContent!.includes(scenario.reason));
+    assert.equal(
+      operational.axes[1].score !== null,
+      scenario.score.includes("measured score"),
+    );
+  }
+
   assert.match(
     await (await fetch(base + "/settings")).text(),
     /Version 1 policy/,
