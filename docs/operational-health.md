@@ -18,6 +18,12 @@ Use `$crap-operational-review` in Codex, `/crap-operational-review` in Claude Co
 
 The [fictional catalog-read policy](examples/operational-policy.json) is a syntax example, **not a validated standard or a claim about this server's performance**. Review its thresholds, sample counts and workload assumptions before using it. The test fixtures fabricate aggregate inputs to verify the scorer; they are not performance benchmarks.
 
+## Reading dashboard results
+
+Each operational axis opens with its score, measured metric count, raw observations, targets and sample counts. A numeric **measured score** and **Qualification: incomplete evidence** can appear together: the configured metrics were measured, but required integrity or fault checks are still missing. The reasons list identifies those gaps. For example, page latency can score 100/100 while privacy/reset and external-effects checks remain unmeasured.
+
+An **Unrated** axis has no complete eligible metric set. Missing, stale or rejected observations keep their reasons; a retained raw value is not a current eligible score. Failed integrity checks remain **Qualification: blocked**, even when latency meets its target. These display labels do not change the scorer, baseline or CI gate.
+
 ## Policy version 1
 
 `src/operational-schema.ts` defines the runtime-validated contract. Unknown fields, unknown schema versions, nonfinite/negative measurements, malformed hashes, duplicate metric IDs, invalid counts and invalid distributions are rejected. Policy edits use the existing project settings revision check and change history. The policy hash includes the full parsed policy.

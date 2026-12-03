@@ -1170,7 +1170,7 @@ function operationalAxis(
 
   const section = details(
     doc,
-    axis.axis + ": " + score + " · " + axis.qualification.state,
+    axis.axis + ": " + score + (axis.score === null ? "" : " · measured score"),
   );
 
   section.append(
@@ -1185,7 +1185,17 @@ function operationalAxis(
         "% weighted evidence",
     ),
   );
-  section.append(element(doc, "p", axis.qualification.reasons.join("; ")));
+  section.open = true;
+
+  const qualification =
+    axis.qualification.state === "unmeasured"
+      ? "incomplete evidence"
+      : axis.qualification.state;
+
+  section.append(
+    element(doc, "p", "Qualification: " + qualification),
+    element(doc, "p", axis.qualification.reasons.join("; ")),
+  );
 
   for (const m of axis.metrics)
     section.append(
