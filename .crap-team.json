@@ -1,6 +1,58 @@
 {
   "version": 1,
   "settings": {
+    "operational": {
+      "version": 1,
+      "profile": "Local MCP report experiment v1",
+      "sourceRules": [],
+      "workload": "mcp-pinned-pages-v1",
+      "maxAgeSeconds": 86400,
+      "minDurationSeconds": 10,
+      "confidence": 0.95,
+      "axes": {
+        "scalability": [],
+        "performance": [
+          {
+            "id": "page-p95",
+            "label": "Scheduled-arrival page latency p95",
+            "weight": 0.5,
+            "unit": "ms",
+            "direction": "lower",
+            "target": 25,
+            "failureThreshold": 250,
+            "mandatory": true,
+            "minSamples": 120,
+            "statistic": "p95"
+          },
+          {
+            "id": "page-p99",
+            "label": "Scheduled-arrival page latency p99",
+            "weight": 0.5,
+            "unit": "ms",
+            "direction": "lower",
+            "target": 50,
+            "failureThreshold": 500,
+            "mandatory": true,
+            "minSamples": 120,
+            "statistic": "p99"
+          }
+        ],
+        "reliability": [
+          {
+            "id": "restart-ms",
+            "label": "One isolated process restart and report recovery",
+            "weight": 1,
+            "unit": "ms",
+            "direction": "lower",
+            "target": 1000,
+            "failureThreshold": 3000,
+            "mandatory": true,
+            "minSamples": 1,
+            "statistic": "scalar"
+          }
+        ]
+      }
+    },
     "maxCrap": 30,
     "minCoverage": 0,
     "rules": [
@@ -28,8 +80,59 @@
     "packs": [],
     "linters": []
   },
-  "changes": [],
+  "changes": [
+    {
+      "at": "2026-12-03T19:28:20.436Z",
+      "added": [
+        "operational/1ad2e7f9d755b7eabc8367f46ead1d4727b958a8c46865662de8f6cc3f50c1a1"
+      ],
+      "removed": [],
+      "maxCrap": 30,
+      "minCoverage": 0,
+      "reason": "Initialize bounded local MCP experiment; thresholds are provisional engineering targets, not production standards"
+    }
+  ],
   "lessons": [
+    {
+      "before": "2026-12-03T19:59:02.524Z",
+      "after": "2026-12-03T20:05:57.904Z",
+      "finding": "Normalized operational scores can remain 100 while raw latency worsens or snapshot retention fails.",
+      "conclusion": "The passing disposable negative-control proof offered 480 requests: healthy and 12 ms delay completed 120 each, with p95 7 to 24 ms while both performance scores stayed 100. The 30 ms blocking variant completed 108 with 12 incomplete and remained Unrated, correctly refusing a numeric result. Snapshot overwrite completed 120 with performance/reliability 100 but blocked qualification. Scalability, privacy/reset and external effects remain unmeasured. One earlier proof run also detected these cases but failed an overly strict assertion expecting a numeric overload score; its artifacts were retained and the assertion now requires explicit incomplete evidence instead. These synthetic faults demonstrate detection, not a production performance improvement.",
+      "nextRule": "Keep raw metric and qualification comparisons beside normalized scores. Test saturated scores, stale/incompatible/missing evidence, and deliberate disposable delay/retention controls. Never relax collection deadlines or synthesize scores for incomplete attempts.",
+      "evidence": [
+        "Suite unit: passed · check passed",
+        "Before 2026-12-03T19:59:02.524Z (passed, unit tests passed) → after 2026-12-03T20:05:57.904Z (passed)",
+        "Highest measured CRAP: 23.59 → 23.59 (848/848 → 863/863 functions scored)",
+        "Replay 48 TypeScript functions · qa: passed → passed",
+        "Parse the fixture ten times · benchmark: passed → passed",
+        "Median 19.30 ms across 5 samples (previous 19.74 ms, change -0.45 ms)",
+        "Session health: 9.7/10\n17/17 remaining affected functions scored; 0 removed; 0 files unassessed.\nFinding changes: none.\nCRAP (lower is better, high above 30) · src/operational-card.ts:98 · comparisonTable: 2.00 → 2.00\nCRAP (lower is better, high above 30) · src/operational-store.ts:246 · reviewOperational: 1.00 → 1.00\nCRAP (lower is better, high above 30) · src/operational-card.ts:130 · metricChangeRow: absent → 4.00"
+      ],
+      "beforeSnapshot": "9db3dd77838ecbd10fe1e36851024b2bb94dd3026f9cbb6f2133b885d6d2807a",
+      "afterSnapshot": "340ec26b6ff6f356dab9fbb81c6cafc9e2690ac9ece7aa534e00a1d6e4d32aba",
+      "beforeCommit": "df825e19db677f37a96f2ddda818333bd32f3dd3",
+      "afterCommit": "0bb781b68f9ae784e4bb1a4fead3a07b5ad06f0b"
+    },
+    {
+      "before": "2026-12-03T19:16:24.625Z",
+      "after": "2026-12-03T19:37:54.139Z",
+      "finding": "Pinned report pages reread the full snapshot; restarting a server rewrote an existing snapshot timestamp under its original ID.",
+      "conclusion": "Three alternating local before/after pairs completed all 720 requests. Snapshot byte retention failed 3/3 before and passed 3/3 after atomic first-write retention. Pinned pages now reuse the held snapshot object. Per-run p95 ranges overlapped (8.86–12.08 ms before; 8.05–10.30 ms after), so no repeatable tail-latency improvement is claimed. Sampled peak RSS was 217.3–223.7 MiB before versus 203.1–203.3 MiB after. Both versions met provisional latency budgets; numeric operational scores remained 100, but the prior integrity failure blocked qualification. Privacy/reset, external effects and maximum capacity remain unmeasured. Evidence starts at 58407a13df21ed7c9463c25992636ddb060bfbd8e8aac869ea8987ba2580ee98 and ends at fd1f39b128289702effc449b1a7fb2951a9bc4b51ee7e09335fcf55c6afe6f15.",
+      "nextRule": "Keep snapshot byte-retention across restart and pinned-object reuse as regression assertions in snapshot-retention.test.ts. Keep scheduled-arrival latency, every offered attempt, failed startup artifacts and protocol mismatch refusal in operational-collector.test.ts. Preserve fixed thresholds; rerun before/after with identical collector hashes rather than treating lower CRAP or a saturated score as runtime proof.",
+      "evidence": [
+        "Suite unit: passed · check passed",
+        "Before 2026-12-03T19:16:24.625Z (passed, unit tests passed) → after 2026-12-03T19:37:54.139Z (passed)",
+        "Highest measured CRAP: 23.59 → 23.59 (795/795 → 848/848 functions scored)",
+        "Replay 48 TypeScript functions · qa: passed → passed",
+        "Parse the fixture ten times · benchmark: passed → passed",
+        "Median 19.41 ms across 5 samples (previous 19.50 ms, change -0.09 ms)",
+        "Session health: 9.9/10\n57/57 remaining affected functions scored; 0 removed; 0 files unassessed.\nFinding changes: none.\nCRAP (lower is better, high above 30) · src/service.ts:84 · Desk.base: 8.00 → 9.00\nCRAP (lower is better, high above 30) · src/operational-score.ts:330 · compareOperational.resources.arrow_function: 2.00 → 1.00\nCRAP (lower is better, high above 30) · src/scan.ts:185 · scan: 8.00 → 8.00"
+      ],
+      "beforeSnapshot": "8271729e1af63285899d86e8ffe24f980525badb30eea256f28509d02f86133f",
+      "afterSnapshot": "f635f5b42c26febe241c74d842c7d1608d043e9c464a3d2e95d6fbd296de1cf7",
+      "beforeCommit": "3a67daa808bfb56e6faab5c3925425a62292e471",
+      "afterCommit": "3a67daa808bfb56e6faab5c3925425a62292e471"
+    },
     {
       "before": "2026-11-19T21:41:06.011Z",
       "after": "2026-11-19T21:43:27.643Z",

@@ -24,6 +24,7 @@ extra_css:
 nav:
   - Multi-suite coverage: multi-suite-coverage.md
   - Operational health: operational-health.md
+  - Local operational experiment: operational-dogfood.md
   - Start with a skill: index.md
   - Install and connect: getting-started.md
   - Agent skills:

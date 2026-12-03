@@ -110,11 +110,45 @@ function comparisonTable(
       (d) =>
         `| ${d.axis} | ${d.before?.toFixed(1) ?? "Unrated"} | ${d.after?.toFixed(1) ?? "Unrated"} | ${d.change?.toFixed(1) ?? "—"} |`,
     ),
+    "",
+    "Raw changes remain visible when normalized scores reach 100. These are observations, not confirmed regressions or speed gains. A dash suppresses a delta for incompatible or unmeasured evidence.",
+    "",
+    "| Metric | Unit | Before | After | Change | Evidence limits |",
+    "| :--- | :--- | ---: | ---: | ---: | :--- |",
+    ...c.metrics.map(metricChangeRow),
+    "",
+    "| Axis | Before qualification | After qualification | Reasons |",
+    "| :--- | :--- | :--- | :--- |",
+    ...c.qualifications.map(qualificationChangeRow),
     ...c.changes.flatMap((change) => [
       "",
       cell(change.field + ": " + change.before + " → " + change.after),
     ]),
   ];
+}
+
+function metricChangeRow(
+  m: ReturnType<typeof reviewOperational>["comparison"]["metrics"][number],
+) {
+  const reasons = [
+    ...m.beforeReasons.map((r) => "Before: " + r),
+    ...m.afterReasons.map((r) => "After: " + r),
+  ];
+
+  return `| ${cell(m.label)} | ${cell(m.unit)} | ${m.before?.toFixed(4) ?? "—"} | ${m.after?.toFixed(4) ?? "—"} | ${m.change?.toFixed(4) ?? "—"} | ${cell(reasons.join("; "))} |`;
+}
+
+function qualificationChangeRow(
+  q: ReturnType<
+    typeof reviewOperational
+  >["comparison"]["qualifications"][number],
+) {
+  const reasons = [
+    ...(q.before?.reasons ?? []).map((r) => "Before: " + r),
+    ...q.after.reasons.map((r) => "After: " + r),
+  ];
+
+  return `| ${q.axis} | ${q.before?.state ?? "unmeasured"} | ${q.after.state} | ${cell(reasons.join("; "))} |`;
 }
 
 export function operationalMarkdown(

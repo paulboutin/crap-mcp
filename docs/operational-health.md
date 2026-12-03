@@ -4,6 +4,8 @@ Operational health measures a **named workload on a declared source, deployment 
 
 This first version imports aggregates from a separately run harness. It never starts a load test, fault injection, cloud operation or production measurement when asked for a score. Source rules identify review candidates and verification recipes; they cannot establish runtime capacity, latency or reliability.
 
+A [local MCP dogfood collector](operational-dogfood.md) now exercises real pinned-page requests and an isolated restart. It imports through this contract and preserves failed observations. It does not provide a general production collector or prove application capacity.
+
 ## Start a review
 
 Use `$crap-operational-review` in Codex, `/crap-operational-review` in Claude Code, or ask OpenCode to use the skill. The machine installer includes this skill automatically.

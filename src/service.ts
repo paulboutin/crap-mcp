@@ -90,7 +90,8 @@ export class Desk {
         this.repo,
         revision(this.repo.root, ref ?? this.repo.config.integrationBranch),
       );
-    const s = saved(this.repo, id);
+    // Paging an already held immutable snapshot needs no disk read or reparse.
+    const s = this.latest?.id === id ? this.latest : saved(this.repo, id);
 
     if (!s || s.id !== id) throw Error("Unknown task snapshot");
 

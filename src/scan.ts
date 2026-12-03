@@ -1,5 +1,6 @@
 import { coverageSuiteName } from "./coverage-plan.ts";
-import { readFileSync } from "node:fs";
+import { readFileSync, linkSync, rmSync } from "node:fs";
+import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { setImmediate as yieldTurn } from "node:timers/promises";
 import { z } from "zod";
@@ -146,7 +147,15 @@ function skip(s: Snapshot, file: string, reason: string) {
 function finalize(s: Snapshot) {
   s.complete = s.skipped.length === 0;
   s.id = digest(
-    JSON.stringify([s.commit, s.suite, s.input, s.run, s.rows, s.skipped]),
+    JSON.stringify([
+      s.commit,
+      s.suite,
+      s.input,
+      s.run,
+      s.rows,
+      s.skipped,
+      s.policy,
+    ]),
   );
 
   return s;
@@ -211,13 +220,33 @@ export async function scan(
     throw Error("Source changed during scan; refresh again");
   s.churn = churn(repo);
   finalize(s);
-  writeJson(join(repo.store, s.id + ".json"), s);
-  writeJson(join(repo.local, "last.json"), s);
+  const retained = retainSnapshot(repo, s);
+  writeJson(join(repo.local, "last.json"), retained);
 
   if (head && wasClean && clean(repo) && s.complete)
-    saveBaseline(repo, head, s);
+    saveBaseline(repo, head, retained);
 
-  return s;
+  return retained;
+}
+
+export function retainSnapshot(repo: Repo, current: Snapshot) {
+  const path = join(repo.store, current.id + ".json");
+  const temporary = path + "." + randomUUID();
+  writeJson(temporary, current);
+
+  try {
+    // Publish complete bytes without replacing another process's first observation.
+    linkSync(temporary, path);
+
+    return current;
+  } catch (error) {
+    if (!(error instanceof Error && "code" in error && error.code === "EEXIST"))
+      throw error;
+
+    return saved(repo, current.id)!;
+  } finally {
+    rmSync(temporary, { force: true });
+  }
 }
 
 function saveBaseline(repo: Repo, head: string, s: Snapshot) {
