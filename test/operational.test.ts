@@ -661,6 +661,67 @@ test("HTTP MCP imports and renders per-project operational scores in dashboard a
   assert.equal(operationalPolicyHash(workloadPolicy()), report.policyHash);
 });
 
+test("raw comparisons expose saturated-score slowdowns and integrity failures without inventing deltas", (t) => {
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "crap-raw-comparison-")));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const repo = makeRepo(dir);
+  setPolicy(repo);
+  const e = boundEvidence(repo);
+  e.metrics[1].observation = {
+    kind: "histogram",
+    samples: 2000000,
+    bins: [{ upper: 20, count: 2000000 }],
+  };
+  const before = importOperational(repo, e);
+  const next = structuredClone(e);
+  next.metrics[1].observation = {
+    kind: "histogram",
+    samples: 2000000,
+    bins: [{ upper: 80, count: 2000000 }],
+  };
+  next.gates["accepted-data"] = "failed";
+  const after = importOperational(repo, next);
+  const review = reviewOperational(repo, before.snapshot!, after.snapshot!);
+  assert.equal(review.comparison.deltas[1].before, 100);
+  assert.equal(review.comparison.deltas[1].after, 100);
+  assert.equal(review.comparison.metrics[1].change, 60);
+  assert.equal(review.comparison.qualifications[1].after.state, "blocked");
+  assert.match(operationalMarkdown(review), /20.0000.*80.0000.*60.0000/);
+  assert.match(operationalMarkdown(review), /Before qualification/);
+
+  next.harnessVersion = "different-protocol";
+  const incompatible = importOperational(repo, next);
+  assert.ok(
+    reviewOperational(
+      repo,
+      before.snapshot!,
+      incompatible.snapshot!,
+    ).comparison.metrics.every((m) => m.change === null),
+  );
+  next.harnessVersion = e.harnessVersion;
+  next.endedAt = new Date(Date.now() - 2 * 86400000).toISOString();
+  next.startedAt = new Date(Date.parse(next.endedAt) - 60000).toISOString();
+  const stale = importOperational(repo, next);
+
+  const staleReview = reviewOperational(
+    repo,
+    before.snapshot!,
+    stale.snapshot!,
+  );
+
+  assert.ok(staleReview.comparison.metrics.every((m) => m.change === null));
+  assert.match(operationalMarkdown(staleReview), /After: Stale evidence/);
+  next.endedAt = e.endedAt;
+  next.startedAt = e.startedAt;
+  next.metrics.pop();
+  const missing = importOperational(repo, next);
+  assert.equal(
+    reviewOperational(repo, before.snapshot!, missing.snapshot!).comparison
+      .metrics[2].after,
+    null,
+  );
+});
+
 test("comparisons suppress deltas for demand, cohort and fault changes and retain measured regressions", (t) => {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), "crap-comparison-")));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

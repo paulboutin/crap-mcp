@@ -94,6 +94,26 @@
   ],
   "lessons": [
     {
+      "before": "2026-12-03T19:59:02.524Z",
+      "after": "2026-12-03T20:05:57.904Z",
+      "finding": "Normalized operational scores can remain 100 while raw latency worsens or snapshot retention fails.",
+      "conclusion": "The passing disposable negative-control proof offered 480 requests: healthy and 12 ms delay completed 120 each, with p95 7 to 24 ms while both performance scores stayed 100. The 30 ms blocking variant completed 108 with 12 incomplete and remained Unrated, correctly refusing a numeric result. Snapshot overwrite completed 120 with performance/reliability 100 but blocked qualification. Scalability, privacy/reset and external effects remain unmeasured. One earlier proof run also detected these cases but failed an overly strict assertion expecting a numeric overload score; its artifacts were retained and the assertion now requires explicit incomplete evidence instead. These synthetic faults demonstrate detection, not a production performance improvement.",
+      "nextRule": "Keep raw metric and qualification comparisons beside normalized scores. Test saturated scores, stale/incompatible/missing evidence, and deliberate disposable delay/retention controls. Never relax collection deadlines or synthesize scores for incomplete attempts.",
+      "evidence": [
+        "Suite unit: passed · check passed",
+        "Before 2026-12-03T19:59:02.524Z (passed, unit tests passed) → after 2026-12-03T20:05:57.904Z (passed)",
+        "Highest measured CRAP: 23.59 → 23.59 (848/848 → 863/863 functions scored)",
+        "Replay 48 TypeScript functions · qa: passed → passed",
+        "Parse the fixture ten times · benchmark: passed → passed",
+        "Median 19.30 ms across 5 samples (previous 19.74 ms, change -0.45 ms)",
+        "Session health: 9.7/10\n17/17 remaining affected functions scored; 0 removed; 0 files unassessed.\nFinding changes: none.\nCRAP (lower is better, high above 30) · src/operational-card.ts:98 · comparisonTable: 2.00 → 2.00\nCRAP (lower is better, high above 30) · src/operational-store.ts:246 · reviewOperational: 1.00 → 1.00\nCRAP (lower is better, high above 30) · src/operational-card.ts:130 · metricChangeRow: absent → 4.00"
+      ],
+      "beforeSnapshot": "9db3dd77838ecbd10fe1e36851024b2bb94dd3026f9cbb6f2133b885d6d2807a",
+      "afterSnapshot": "340ec26b6ff6f356dab9fbb81c6cafc9e2690ac9ece7aa534e00a1d6e4d32aba",
+      "beforeCommit": "df825e19db677f37a96f2ddda818333bd32f3dd3",
+      "afterCommit": "0bb781b68f9ae784e4bb1a4fead3a07b5ad06f0b"
+    },
+    {
       "before": "2026-12-03T19:16:24.625Z",
       "after": "2026-12-03T19:37:54.139Z",
       "finding": "Pinned report pages reread the full snapshot; restarting a server rewrote an existing snapshot timestamp under its original ID.",

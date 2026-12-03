@@ -21,6 +21,10 @@ import {
   type MetricPolicy,
 } from "./operational-schema.ts";
 import { compareOperational, operationalScores } from "./operational-score.ts";
+import {
+  metricChanges,
+  qualificationChanges,
+} from "./operational-comparison.ts";
 
 export function operationalRepository(repo: Repo) {
   try {
@@ -262,6 +266,8 @@ export function reviewOperational(
     comparison: {
       ...comparison,
       before,
+      metrics: metricChanges(previous, current, comparison.comparable),
+      qualifications: qualificationChanges(previous, current),
       deltas: current.axes.map((axis, i) => ({
         axis: axis.axis,
         before: previous.axes[i]?.score ?? null,

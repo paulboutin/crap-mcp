@@ -48,6 +48,45 @@ improving their scores. Use `review_operational_changes` with both IDs and
 the collector. Repeat each side at least three times before making a speed claim;
 retain every run and compare raw metrics, not just a possibly saturated score.
 
+The comparison's Markdown chat card and data response include raw before/after
+metrics and qualification changes. For example, 20 ms becoming 80 ms remains
+visible even if both meet a 100 ms target and both normalized scores are 100.
+Raw deltas are suppressed for incompatible, stale or otherwise unmeasured
+evidence. A failed integrity gate is shown separately from measured latency.
+The dashboard continues to show the selected observation; use the comparison
+card for the two-observation tables.
+
+## Prove that regressions are detected
+
+After building, run the opt-in release verification:
+
+```sh
+npm run prove:operational
+```
+
+It creates a disposable Git checkout from this repository and commits four
+synthetic variants: healthy source, a 12 ms blocking page delay, a 30 ms blocking
+page delay, and an intentionally reintroduced snapshot-overwrite bug. Each
+variant is freshly compiled and measured through the same collector. Mutations
+stay in that disposable copy; neither this checkout nor the installed service
+receives injected faults. Every variant records its actual source/build identity.
+
+The proof asserts a visible raw slowdown, a lower performance score or explicitly
+incomplete unscored evidence for the larger delay, and blocked qualification for failed retention with independently measured
+latency. A deterministic unit regression also checks that a slowdown and an
+integrity failure stay visible when both normalized scores are exactly 100.
+The real experiment does not assume that host noise permits any particular score.
+It accounts for all 120 offered requests per variant, including overload timeouts.
+The healthy, mild-delay and retention variants must complete all requests. If the
+expected observations cannot be established, it fails and retains the evidence;
+it does not relax thresholds.
+
+The printed disposable checkout contains Git-local `negative-controls.json`,
+raw artifacts, individual chat cards and comparison cards. Retain these when
+reviewing a release. This opt-in verification is separate from a future calibrated
+operational CI gate; it does not establish production capacity or a repeatable
+latency improvement for ordinary code changes.
+
 ## What the protocol measures
 
 `mcp-pinned-pages-v1` generates 100 files containing 1,000 simple functions. A
