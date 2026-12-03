@@ -430,3 +430,14 @@ footer {
   .finding dl { display: block; }
   .finding dd { margin-bottom: .6rem; }
 }
+
+.operational-axis,
+.operational-evidence {
+  margin-bottom: 16px;
+}
+.operational-axis h2 {
+  font-size: 32px;
+}
+.operational-evidence {
+  overflow-wrap: anywhere;
+}

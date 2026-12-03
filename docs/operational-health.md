@@ -20,7 +20,7 @@ The [fictional catalog-read policy](examples/operational-policy.json) is a synta
 
 ## Reading dashboard results
 
-Each operational axis opens with its score, measured metric count, raw observations, targets and sample counts. A numeric **measured score** and **Qualification: incomplete evidence** can appear together: the configured metrics were measured, but required integrity or fault checks are still missing. The reasons list identifies those gaps. For example, page latency can score 100/100 while privacy/reset and external-effects checks remain unmeasured.
+Scalability, Performance and Reliability each have their own dashboard section, with the score, measured metric count, raw observations, targets and sample counts always visible. Shared provenance appears under **Workload and measurement evidence**. The [operational score guide](scores/operational.md) explains the formula and interpretation. A numeric **measured score** and **Qualification: incomplete evidence** can appear together: the configured metrics were measured, but required integrity or fault checks are still missing. The reasons list identifies those gaps. For example, page latency can score 100/100 while privacy/reset and external-effects checks remain unmeasured.
 
 An **Unrated** axis has no complete eligible metric set. Missing, stale or rejected observations keep their reasons; a retained raw value is not a current eligible score. Failed integrity checks remain **Qualification: blocked**, even when latency meets its target. These display labels do not change the scorer, baseline or CI gate.
 
@@ -84,7 +84,7 @@ Snapshots retain the exact parsed policy and evidence and are content-addressed 
 
 Workload-specific profiles can define capacity/headroom, efficiency, burst recovery and cost metrics, or startup, confirmation, acceptance, retrieval and active-loop timings. Proposed weighting families such as 40/20/25/15 for scalability or 40/25/25/10 for reliability are design choices requiring calibration. They are not built-in empirical standards. Choose paired p95/p99 weights explicitly. The example's scalar capacity ratio requires an independently measured sustained workload with its SLO gate passing; a configured limit is not sustainable capacity.
 
-Production adapters, harness execution, histogram merging, confidence methods beyond the conservative bound, richer infrastructure analysis, and automatic operational CI gates are future extensions. The existing project checker and CRAP CI gate are unchanged by enabling an operational policy. This slice adds validated evidence, qualification, comparison and report surfaces that future collectors can use.
+The local collector and [optional operational CI gate](operational-ci.md) now exercise this contract for CRAP MCP itself. Production adapters, general workload execution, histogram merging, richer confidence methods and infrastructure analysis remain future extensions. Enabling an operational policy does not itself enable the CI gate or change the existing source CRAP gate.
 
 ## Tagged baselines and v1 compatibility
 
