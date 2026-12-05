@@ -70,7 +70,7 @@ export function fingerprint(repo: Repo, allFiles = false) {
   ];
 
   for (const file of workFiles(repo)) {
-    if (file === teamFile) continue; // Shareable evidence is a result, not suite input.
+    if (file === teamFile) continue;
 
     if (!inputFile(repo, file, allFiles)) continue;
 

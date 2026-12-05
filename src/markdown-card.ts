@@ -8,7 +8,6 @@ import { trialStatus } from "./scorecard.ts";
 
 export type CardFormat = "chat" | "markdown";
 
-// Repository-controlled names and tool output must stay literal in the transcript.
 function literal(value: string) {
   const line = stripVTControlCharacters(value).replace(/\s+/gu, " ").trim();
   const runs = line.match(/`+/g) ?? [];
@@ -41,7 +40,6 @@ function headline(title: string, grade: string) {
   return `## ${marker} ${grade} · ${title}`;
 }
 
-// A table pipe is structural even inside a GFM code span.
 function symbolCell(symbol: string) {
   return symbol.split("|").map(literal).join("\\|");
 }

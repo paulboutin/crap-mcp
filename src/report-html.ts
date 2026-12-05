@@ -76,7 +76,6 @@ export function recordedSource(repo: Repo) {
     : undefined;
 }
 
-// Older generators wrote an offline HTML file. Only consume its inert JSON payload.
 export function archivedReportData(html: string) {
   const match =
     /<script type="application\/json" id="data">([\s\S]*?)<\/script>/.exec(

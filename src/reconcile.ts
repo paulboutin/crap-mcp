@@ -4,7 +4,6 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { maybeRevision, type Repo } from "./files.ts";
 
-// Only the explicit issue-publishing CLI creates this local opt-in database.
 export function reconcile(repo: Repo, head: string) {
   if (
     !existsSync(join(repo.store, "github.autosync")) ||

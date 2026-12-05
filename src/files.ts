@@ -113,7 +113,6 @@ export function repository(path: string) {
   };
 }
 
-// Directory names are relative to the checkout. A trailing slash is optional.
 const directory = z
   .string()
   .trim()

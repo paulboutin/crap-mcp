@@ -59,7 +59,6 @@ function tally(rows: Pair[]) {
   return t;
 }
 
-// Truncate rather than rounding a near-perfect or provisional result up to ten.
 function points(credits: number, count: number) {
   return (Math.floor((25 * credits) / count) / 10).toFixed(1);
 }

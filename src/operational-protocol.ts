@@ -1,6 +1,5 @@
 import { operationalPolicy } from "./operational-schema.ts";
 
-// Fixed before measurements; a changed protocol creates an incompatible workload.
 export const dogfoodProtocol = {
   version: "mcp-pinned-pages-v1",
   files: 100,

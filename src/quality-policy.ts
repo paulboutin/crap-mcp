@@ -41,6 +41,8 @@ const defaults = Object.keys(lintTemplate.rules);
 
 export const catalog = [
   ...defaults,
+  "crap/no-ambient-scheduling",
+  "anti-slop/require-safety-comment-for-type-assertion",
   "eslint/eqeqeq",
   "eslint/no-console",
   "eslint/no-alert",
@@ -52,6 +54,12 @@ const ruleList = z
   .refine(
     (names) => new Set(names).size === names.length,
     "Duplicate lint rules",
+  )
+  .refine(
+    (names) =>
+      !names.includes("crap/no-comments") ||
+      !names.includes("anti-slop/require-safety-comment-for-type-assertion"),
+    "The comment ban conflicts with required SAFETY comments. Use crap/no-unchecked-type-assertion instead of requiring a written justification.",
   );
 
 export const targets = z
@@ -154,7 +162,6 @@ const captured = z.object({
 });
 
 const stored = z.object({
-  // Keep saved selections readable when a previously enabled pack was uninstalled.
   settings: targets.extend({
     packs: z.array(z.string()).default([]),
     linters: z.array(z.string()).default([]),

@@ -38,7 +38,6 @@ export type ColorPair = z.infer<typeof colorPair>;
 
 type Channels = [number, number, number];
 
-// Machado, Oliveira and Fernandes (2009), severity 1.0, applied in linear sRGB.
 const matrices = {
   protanopia: [
     [0.152286, 1.052583, -0.204868],

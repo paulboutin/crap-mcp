@@ -235,7 +235,6 @@ export function retainSnapshot(repo: Repo, current: Snapshot) {
   writeJson(temporary, current);
 
   try {
-    // Publish complete bytes without replacing another process's first observation.
     linkSync(temporary, path);
 
     return current;
@@ -252,7 +251,6 @@ export function retainSnapshot(repo: Repo, current: Snapshot) {
 function saveBaseline(repo: Repo, head: string, s: Snapshot) {
   const old = saved(repo, head);
 
-  // A later launch without coverage must not discard confirmed scores.
   if (
     old?.rows.some((row) => row.score !== null) &&
     !s.rows.some((row) => row.score !== null)

@@ -74,13 +74,27 @@
       "anti-slop/no-unsafe-dictionary-type",
       "anti-slop/no-widen-then-assert",
       "anti-slop/require-readable-spacing",
-      "anti-slop/require-safety-comment-for-type-assertion"
+      "crap/no-comments",
+      "crap/no-unchecked-type-assertion"
     ],
     "omitDirectories": [],
     "packs": [],
     "linters": []
   },
   "changes": [
+    {
+      "at": "2026-12-05T17:50:46.466Z",
+      "added": [
+        "crap/no-comments",
+        "crap/no-unchecked-type-assertion"
+      ],
+      "removed": [
+        "anti-slop/require-safety-comment-for-type-assertion"
+      ],
+      "maxCrap": 30,
+      "minCoverage": 0,
+      "reason": "Ban ordinary source comments and replace assertion justifications with checked narrowing; preserve current release policies and evidence."
+    },
     {
       "at": "2026-12-03T19:28:20.436Z",
       "added": [
@@ -93,6 +107,25 @@
     }
   ],
   "lessons": [
+    {
+      "before": "2026-12-05T17:49:29.346Z",
+      "after": "2026-12-05T17:51:18.394Z",
+      "finding": "Default comment and assertion policy accepted written explanations without an enforceable repair workflow.",
+      "conclusion": "Ported comment, unchecked-assertion and optional scheduling checks onto current main while preserving operational features. All 82 tests and the repository check pass. Real Oxlint fixtures verify that removing a justification leaves prohibited code failing; an MCP client receives repair and regression-test guidance. Lint policy changed, so aggregate CRAP and performance improvement are not claimed.",
+      "nextRule": "Keep the real-runner and MCP initialization cases. Behavioral repairs require an independently expected failing-before/passing-after test. Update project AGENTS.md only for durable workflow changes tied to an enforcing check.",
+      "evidence": [
+        "Suite unit: passed · check passed",
+        "Before 2026-12-05T17:49:29.346Z (passed, unit tests passed) → after 2026-12-05T17:51:18.394Z (passed)",
+        "Suite or policy changed; aggregate CRAP is not comparable.",
+        "Replay 48 TypeScript functions · qa: passed → passed",
+        "Parse the fixture ten times · benchmark: passed → passed",
+        "Median 20.61 ms across 5 samples (previous 21.57 ms, change -0.96 ms)"
+      ],
+      "beforeSnapshot": "5b61cc78afe18aab6bf0b1f237e680ce115f1a6c1b733c2b68c92e6d7142449a",
+      "afterSnapshot": "6937494430c33c73e0ea2cdee97b80efbed3f0bb6f15ef839cdeeb5bee85bb76",
+      "beforeCommit": "91ef27de09a84c72f3e25bd1e465bed5c2246397",
+      "afterCommit": "91ef27de09a84c72f3e25bd1e465bed5c2246397"
+    },
     {
       "before": "2026-12-03T20:24:10.376Z",
       "after": "2026-12-03T20:35:58.661Z",

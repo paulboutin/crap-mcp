@@ -191,7 +191,6 @@ export async function projectCheck(repo: Repo, note: string) {
 }
 
 if (import.meta.main) {
-  // Shell PATH changes must not silently switch npm and its workers to another Node.
   process.env.PATH = [dirname(process.execPath), process.env.PATH ?? ""].join(
     delimiter,
   );

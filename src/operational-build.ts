@@ -47,7 +47,6 @@ export function buildTarget(root: string) {
 
   if (git(root, "ls-files", "dist").trim())
     throw Error("Build output must be untracked");
-  // Always compile the committed target; an old ignored dist/ is not attestation.
   rmSync(join(root, "dist"), { recursive: true, force: true });
   execFileSync(
     process.execPath,

@@ -201,7 +201,6 @@ test("one HTTP service isolates same-name checkouts across clients, dashboard se
   assert.equal((await fetch(url + "/health")).status, 200);
   assert.match(await (await fetch(url)).text(), /Selected project health/);
   assert.throws(() => projects.register("."), /absolute/);
-  // A new configuration should take effect without restarting other projects.
   const old = projects.desk(ids[0]);
   writeFileSync(join(root, ".crap.json"), '{"suite":"integration"}');
   const fresh = projects.desk(ids[0]);

@@ -189,7 +189,7 @@ function stylesheets(repo: Repo, commit: string | null) {
       try {
         sheets.set(file, read());
       } catch {
-        /* Linked files without safe readable source are reported as pending. */
+        return;
       }
     },
   );
