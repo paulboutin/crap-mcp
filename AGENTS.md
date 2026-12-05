@@ -10,6 +10,17 @@ stdio to inspect, scan and review itself. Set CRAP_BASE to your starting commit 
 CLI gate; use review_changes with the saved snapshot for existing uncommitted changes.
 Keep missing evidence explicit. Do not weaken the risk thresholds to make CI pass.
 
+For behavioral fixes, demonstrate the failing case in a regression test before the
+repair and its passing result afterward. Fix the responsible API, lifecycle or
+validation boundary. A comment, suppression or instruction for the next agent is
+not a repair. Update this file when the contributor workflow changes, with the
+command or check that enforces the requirement; keep detailed rationale in docs/.
+Ordinary source comments are rejected by `crap/no-comments`. Legal notices and
+the narrow functional directives listed in README.md are allowed. Replace type
+assertions with checked narrowing or precise types; `crap/no-unchecked-type-assertion`
+allows const assertions. Run `node --test test/comment-policy.test.ts` when changing
+these rules, then the full `npm run check`. Scheduling restrictions are opt-in.
+
 End each coding session by calling review_changes with the starting snapshot and
 format="markdown". Render its score heading and tables directly in the reply. Include its session score or unrated reason, evidence counts and
 a representative before/after CRAP score in the user-visible reply. If MCP is

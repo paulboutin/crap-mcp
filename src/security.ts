@@ -275,7 +275,6 @@ function checkEvidence(s: Evidence, target?: number | null) {
   };
 }
 
-// Preserve the designated suite result even when a concurrent edit invalidates the security scan.
 export function securityCheck(repo: Repo, target?: number | null) {
   try {
     return checkEvidence(securityScan(repo), target);

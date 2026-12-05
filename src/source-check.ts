@@ -5,7 +5,6 @@ import type { SourceCheckRequest } from "./source-check-process.ts";
 
 type SourceResult = Pick<CheckRun, "security" | "accessibility">;
 
-// A separate process contains native/WASM faults as well as non-cooperative parsing.
 export function boundedSourceCheck(
   request: SourceCheckRequest,
   budgetMs = 120000,

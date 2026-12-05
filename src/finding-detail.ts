@@ -1,4 +1,3 @@
-// Keep a bounded, numbered extract from the scanned revision for offline reports.
 export function sourceExcerpt(lines: string[], start: number, end: number) {
   const count = end - start + 1;
 

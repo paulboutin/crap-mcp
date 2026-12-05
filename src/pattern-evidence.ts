@@ -10,6 +10,18 @@ interface Guidance {
 }
 
 const advice: Guidance = {
+  "crap(no-comments)": [
+    "Written instructions can become stale and do not enforce the intended behavior.",
+    "Express intent in names and APIs. Fix the observed failure and add a regression test that fails before the repair and passes afterward. Update AGENTS.md only when the project workflow changes; deleting the comment alone does not establish a fix.",
+  ],
+  "crap(no-unchecked-type-assertion)": [
+    "An assertion changes the compiler's view without checking the runtime value.",
+    "Use checked narrowing, boundary validation, or a precise API return type. Test an invalid value. A SAFETY explanation does not replace this evidence.",
+  ],
+  "crap(no-ambient-scheduling)": [
+    "A timer or animation callback can conceal an ordering or ownership problem; this project prohibits direct ambient scheduling.",
+    "Use the owning lifecycle, an explicit state transition or completion event, or an approved scheduler API with cancellation. Test the original ordering failure and cleanup. Do not merely hide the same delay in a wrapper or leave an instruction for another agent.",
+  ],
   "typescript(no-floating-promises)": [
     "A rejection may go unhandled or work may finish after the caller returns.",
     "Await or return the promise, or handle rejection deliberately. Test the rejected path.",

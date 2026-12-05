@@ -21,7 +21,6 @@ export async function localClient(
     },
   });
 
-  // Diagnostics must not block the child or enter the aggregate artifact.
   transport.stderr?.on("data", () => undefined);
 
   try {

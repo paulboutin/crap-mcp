@@ -108,7 +108,6 @@ test("import arrays compose with existing types without rewriting runtime import
         ),
       /unsupported grammar/,
     );
-    // Generic and parenthesized import types still fail closed.
     assert.throws(
       () =>
         parse(

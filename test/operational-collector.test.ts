@@ -150,7 +150,6 @@ function archivedTarget(t: TestContext) {
   });
 
   execFileSync("tar", ["-x", "-C", root], { input: archive });
-  // Exercise the working implementation while committing an isolated target.
   cpSync(resolve("src"), join(root, "src"), { recursive: true });
   cpSync(
     resolve(".crap-operational-ci.json"),

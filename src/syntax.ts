@@ -147,7 +147,6 @@ function routine(node: Node, scope: string, state: Walk) {
     depth: 0,
     deepest: node.startPosition.row + 1,
     hash: digest(node.text),
-    // A line hit in the enclosing call cannot prove a one-line callback ran.
     omit:
       ["arguments", "argument_list"].includes(node.parent?.type ?? "") &&
       node.startPosition.row === node.endPosition.row
@@ -220,7 +219,6 @@ export function withSyntax<T>(
   inspect: (root: Node) => T,
   budgetMs = 5000,
 ) {
-  // Independent files get independent external-scanner state, including after errors.
   const parser = new Parser().setLanguage(
     parsers.get(adapter(id).version)!.language,
   );

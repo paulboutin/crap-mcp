@@ -26,7 +26,6 @@ function stamp(path: string) {
     : null;
 }
 
-// Include non-code sources (HTML, linked CSS, etc.) and evidence outside the checkout.
 function reportInputs(repo: Repo) {
   const head = maybeRevision(repo.root, "HEAD");
 
@@ -58,7 +57,6 @@ async function build(request: ReportRequest) {
     return { html: scan && reportHtml(codeReport(repo.root, scan)) };
   }
 
-  // Pinned comparisons always resolve their requested snapshots.
   const inputs = snapshots.some((id) => id !== undefined)
     ? undefined
     : reportInputs(repo);

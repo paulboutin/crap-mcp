@@ -62,7 +62,6 @@ async function inspect() {
 }
 
 function checkMeasurement(stage, h, complexity) {
-  // Node instruments exactly one file. Read its DA lines directly, without the server's importer.
   const raw = readFileSync(join(root, report), "utf8");
   assert.equal([...raw.matchAll(/^SF:/gm)].length, 1);
   assert.match(raw, /^SF:.*status\.ts$/m);

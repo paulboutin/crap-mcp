@@ -1,4 +1,3 @@
-// Runtime imports must also be embedded by report-html for offline use.
 import { scoreEffect } from "./crap-score.ts";
 import type { Health, Finding } from "./findings.ts";
 import type { Delta } from "./review.ts";

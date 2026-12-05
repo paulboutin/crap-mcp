@@ -1,4 +1,3 @@
-// This module also runs inside the standalone HTML report.
 import type { Health, Rule } from "./findings.ts";
 
 export function score(complexity: number, percent: number) {
@@ -51,8 +50,6 @@ function coverageObservation(h: Health) {
   );
 }
 
-// Use the same unrounded score and strict threshold as the scan. Rounding a
-// target percentage first can recommend one too few executable lines.
 function passingLineCount(complexity: number, covered: number, total: number) {
   let low = covered + 1;
   let high = total;

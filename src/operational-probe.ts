@@ -101,7 +101,6 @@ async function recover(
   const started = performance.now();
 
   try {
-    // Only the child owned by this harness may be terminated.
     if (!session.transport.pid) throw Error("No owned child process");
     process.kill(session.transport.pid, "SIGKILL");
     await session.client.close();

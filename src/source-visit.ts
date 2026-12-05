@@ -36,7 +36,6 @@ function committed(
   }
 }
 
-// File metadata on both sides catches ordinary edits, deletions and renames during a scan.
 function workInputs(repo: Repo, candidate: Candidate) {
   return workFiles(repo).flatMap((file) => {
     if (!candidate(repo, file)) return [];
