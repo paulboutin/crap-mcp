@@ -241,7 +241,11 @@ export function projectSettings(repo: Repo) {
     catalogError = "Could not refresh language packs: " + String(error);
   }
 
-  return { ...qualityPolicy(repo), catalogError };
+  return {
+    ...qualityPolicy(repo),
+    structure: repo.config.structure ?? null,
+    catalogError,
+  };
 }
 
 function operationalSelection(next: Targets, previous: Targets) {

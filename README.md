@@ -109,6 +109,31 @@ For checkout-specific directory omissions, enter one literal path per line under
 
 For a rule unique to your project, enable a catalog rule in settings or add a custom rule to the project's linter configuration and run that linter through `.crap.json`'s `checks` array. The project check history records the command's exit status.
 
+### File size and directory policy
+
+Projects can opt into `structure` in `.crap.json`. It runs in `project-check`, appears in MCP `scan_code_patterns` and the dashboard's **Code patterns**, and fails the check independently of numeric CRAP scores. `get_project_settings` exposes the active policy; edit `.crap.json` to change it. Ordinary lint suppressions do not disable these checks. This first increment checks file locations and size; it does not resolve imports, enforce dependency layers, or detect cycles.
+
+```json
+{
+  "structure": {
+    "maxLines": 400,
+    "include": ["**/*.{ts,tsx,js,mjs,swift,py}"],
+    "exclude": ["dist/**", "coverage/**", "vendor/**"],
+    "allowedPaths": ["src/**", "scripts/**", "test/**"],
+    "overrides": [{ "files": "test/**", "maxLines": 800 }],
+    "baseline": { "src/legacy-report.ts": 1059 }
+  }
+}
+```
+
+Counted lines contain at least one non-whitespace character; comment lines count. LF, CRLF and CR are supported. This is a physical-line constraint, not a claim about responsibilities or complexity. Keep normal formatting enabled and preserve behavioral tests when splitting code. No parser or coverage pack is required, and custom source extensions can be included explicitly.
+
+Paths and globs are normalized and relative to the Git checkout. The first matching override sets a file's limit. Omitting `allowedPaths` permits any selected path. Omitting `include` selects common source extensions; omitting `exclude` skips `node_modules`, `dist`, `build` and `coverage`. Explicit arrays replace these defaults. The check uses tracked and untracked nonignored Git files, with its own include/exclude scope; metric exclusions and disabled language packs do not silently exempt matching files. Git-ignored untracked files are outside its scope. Symlinks, oversized inputs and unreadable files produce explicit failures.
+
+Baseline entries are exact filenames and current nonblank-line counts, checked into the policy for review. An oversized file may remain at its recorded count but cannot grow. After shrinking it, lower its allowance to the new count; once it meets the normal limit, remove the entry. Stale entries fail, including deleted or excluded paths. A renamed file is assessed as new and receives no inherited allowance. The checker never rewrites the baseline. Adding or raising an allowance is an explicit policy change that requires review; CI cannot prevent someone from deliberately weakening its own configuration.
+
+CRAP MCP uses 400 lines for production and 800 for tests. Its two existing oversized files are explicitly baselined. Run `node --test test/structure.test.ts` for the policy regressions and `npm run check` for the complete gate. Project architecture and verification conventions belong in `AGENTS.md`; this executable policy supplies the enforcement.
+
 ### Comments, repairs and agent guidance
 
 New projects enable `crap/no-comments`: ordinary JavaScript/TypeScript line, block, JSDoc and JSX comments fail lint. Existing saved policies retain their selections until explicitly changed in **Project settings**. CRAP MCP's own team policy uses the strict default. The exceptions are shebangs, legal notices beginning with `Copyright`, `SPDX-License-Identifier:`, `@license` or `@preserve`, and these functional directives: exact `prettier-ignore`, `@ts-check`, triple-slash `reference` with one `types`, `path` or `lib` attribute, `@jsxImportSource`, `@jsxRuntime`, `sourceMappingURL`, and pure annotations. These checks recognize syntax; they cannot authenticate a legal notice. Suppression comments and prose prefixed with a tooling keyword are not allowlisted. No rule automatically deletes comments.
