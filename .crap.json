@@ -33,5 +33,31 @@
         "--benchmark"
       ]
     }
-  ]
+  ],
+  "structure": {
+    "maxLines": 400,
+    "exclude": [
+      "node_modules/**",
+      "dist/**",
+      "build/**",
+      "coverage/**",
+      "tools/oxlint/anti-slop/**"
+    ],
+    "allowedPaths": [
+      "src/**",
+      "scripts/**",
+      "test/**",
+      "tools/oxlint/crap/**"
+    ],
+    "overrides": [
+      {
+        "files": "test/**",
+        "maxLines": 800
+      }
+    ],
+    "baseline": {
+      "src/report-view.ts": 1059,
+      "test/operational.test.ts": 1046
+    }
+  }
 }

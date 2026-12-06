@@ -64,7 +64,6 @@ async function attempt(
   return result;
 }
 
-// Arrivals are fixed in advance, independent of completions. Queue time counts.
 export async function pacedLoad(
   plan: LoadPlan,
   request: (index: number, signal: AbortSignal) => Promise<void>,

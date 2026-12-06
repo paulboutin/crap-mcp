@@ -651,7 +651,6 @@ test("HTTP MCP imports and renders per-project operational scores in dashboard a
     dom.window.document.getElementById("operational-axes")!.textContent!,
     /Scalability · 100.0\/100/,
   );
-  // Exercise the rendered states, including numeric scores with missing gates.
   const pending = workloadEvidence();
   pending.gates["privacy-reset"] = "unmeasured";
   pending.gates["external-effects"] = "unmeasured";
@@ -752,7 +751,6 @@ test("HTTP MCP imports and renders per-project operational scores in dashboard a
     );
   }
 
-  // Standalone chat reports retain all three sections and the shared provenance.
   renderReport(dom.window.document, {
     sourceSnapshot: report.snapshot!,
     operational: report,

@@ -26,13 +26,14 @@ bash scripts/connect-clients.sh --check
 npm run build
 release=$(mktemp -d "$data/releases/build.XXXXXXXX")
 mkdir -p "$release/.agents"
-cp -R LICENSE THIRD_PARTY_NOTICES.md dist dashboard languages .oxlintrc.json package.json package-lock.json "$release/"
+cp -R LICENSE README.md THIRD_PARTY_NOTICES.md dist dashboard languages .oxlintrc.json package.json package-lock.json "$release/"
 mkdir -p "$release/tools/oxlint" "$release/scripts"
 cp -R tools/oxlint/anti-slop "$release/tools/oxlint/"
+cp -R tools/oxlint/crap "$release/tools/oxlint/"
 cp scripts/dashboard.mjs scripts/ensure-service.sh scripts/connect-clients.sh scripts/opencode-config.mjs "$release/scripts/"
 cp -R .agents/skills "$release/.agents/"
 mkdir -p "$release/docs/examples" "$release/docs/scores"
-cp docs/operational-health.md docs/operational-dogfood.md docs/operational-ci.md "$release/docs/"
+cp docs/operational-health.md docs/operational-dogfood.md docs/operational-ci.md docs/source-invariants.md "$release/docs/"
 cp docs/examples/operational-policy.json "$release/docs/examples/"
 cp docs/scores/operational.md "$release/docs/scores/"
 (cd "$release" && npm ci --omit=dev --no-audit --no-fund)

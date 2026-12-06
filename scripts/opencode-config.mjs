@@ -1,4 +1,3 @@
-// OpenCode 1.x only offers interactive MCP setup. Preserve the user's JSONC.
 import {
   existsSync,
   mkdirSync,

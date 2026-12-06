@@ -109,6 +109,43 @@ For checkout-specific directory omissions, enter one literal path per line under
 
 For a rule unique to your project, enable a catalog rule in settings or add a custom rule to the project's linter configuration and run that linter through `.crap.json`'s `checks` array. The project check history records the command's exit status.
 
+### File size and directory policy
+
+Projects can opt into `structure` in `.crap.json`. It runs in `project-check`, appears in MCP `scan_code_patterns` and the dashboard's **Code patterns**, and fails the check independently of numeric CRAP scores. `get_project_settings` exposes the active policy; edit `.crap.json` to change it. Ordinary lint suppressions do not disable these checks. This first increment checks file locations and size; it does not resolve imports, enforce dependency layers, or detect cycles.
+
+```json
+{
+  "structure": {
+    "maxLines": 400,
+    "include": ["**/*.{ts,tsx,js,mjs,swift,py}"],
+    "exclude": ["dist/**", "coverage/**", "vendor/**"],
+    "allowedPaths": ["src/**", "scripts/**", "test/**"],
+    "overrides": [{ "files": "test/**", "maxLines": 800 }],
+    "baseline": { "src/legacy-report.ts": 1059 }
+  }
+}
+```
+
+Counted lines contain at least one non-whitespace character; comment lines count. LF, CRLF and CR are supported. This is a physical-line constraint, not a claim about responsibilities or complexity. Keep normal formatting enabled and preserve behavioral tests when splitting code. No parser or coverage pack is required, and custom source extensions can be included explicitly.
+
+Paths and globs are normalized and relative to the Git checkout. The first matching override sets a file's limit. Omitting `allowedPaths` permits any selected path. Omitting `include` selects common source extensions; omitting `exclude` skips `node_modules`, `dist`, `build` and `coverage`. Explicit arrays replace these defaults. The check uses tracked and untracked nonignored Git files, with its own include/exclude scope; metric exclusions and disabled language packs do not silently exempt matching files. Git-ignored untracked files are outside its scope. Symlinks, oversized inputs and unreadable files produce explicit failures.
+
+Baseline entries are exact filenames and current nonblank-line counts, checked into the policy for review. An oversized file may remain at its recorded count but cannot grow. After shrinking it, lower its allowance to the new count; once it meets the normal limit, remove the entry. Stale entries fail, including deleted or excluded paths. A renamed file is assessed as new and receives no inherited allowance. The checker never rewrites the baseline. Adding or raising an allowance is an explicit policy change that requires review; CI cannot prevent someone from deliberately weakening its own configuration.
+
+CRAP MCP uses 400 lines for production and 800 for tests. Its two existing oversized files are explicitly baselined. Run `node --test test/structure.test.ts` for the policy regressions and `npm run check` for the complete gate. Project architecture and verification conventions belong in `AGENTS.md`; this executable policy supplies the enforcement.
+
+### Comments, repairs and agent guidance
+
+New projects enable `crap/no-comments`: ordinary JavaScript/TypeScript line, block, JSDoc and JSX comments fail lint. Existing saved policies retain their selections until explicitly changed in **Project settings**. CRAP MCP's own team policy uses the strict default. The exceptions are shebangs, legal notices beginning with `Copyright`, `SPDX-License-Identifier:`, `@license` or `@preserve`, and these functional directives: exact `prettier-ignore`, `@ts-check`, triple-slash `reference` with one `types`, `path` or `lib` attribute, `@jsxImportSource`, `@jsxRuntime`, `sourceMappingURL`, and pure annotations. These checks recognize syntax; they cannot authenticate a legal notice. Suppression comments and prose prefixed with a tooling keyword are not allowlisted. No rule automatically deletes comments.
+
+`crap/no-unchecked-type-assertion` also defaults on. It rejects `as T` and `<T>` assertions, allowing `as const`; checked narrowing, validated boundaries and `satisfies` remain available. It replaces the default requirement for a `SAFETY:` comment. The original vendored safety-comment rule remains available for existing policies, but settings reject combining it with the comment ban.
+
+`crap/no-ambient-scheduling` is opt-in. It rejects direct global `setTimeout`, `setInterval`, `requestAnimationFrame` and `requestIdleCallback` calls, including static access through `window`, `globalThis`, `self` and `global`. Local bindings and imported scheduler APIs are left to their owning project's contract. This is a syntax restriction: aliases, dynamic property names, indirect calls and imports from timer modules are not traced, and it cannot distinguish a legitimate animation from an ordering workaround. Enable it where the architecture requires explicit scheduler ownership. Do not merely wrap an arbitrary delay to silence the rule.
+
+Diagnostics direct agents to fix the responsible code and add a regression test for the observed failure. MCP initialization instructions and the review and triage skills require a failing-before/passing-after result for behavioral fixes, and an in-place update to the project's applicable `AGENTS.md` when its durable workflow changes. An agent-file edit should name the enforcing command or check, not leave a repair instruction for a future agent. Documentation-only cleanup needs no invented behavior test. Detailed reference material belongs in project documentation; [source invariants](docs/source-invariants.md) retains the explanations moved out of this server's source.
+
+These rules do not prove that a root cause was fixed. Deleting a comment cannot satisfy an independent code-pattern rule or regression test. Standard Oxlint inline suppression and configuration changes can still disable lint diagnostics; review policy changes and run the configured checks in CI. The rules currently cover JavaScript/TypeScript, not comments in every language supported by the metrics engine.
+
 The development-review and backlog-triage skills probe the service before use and start the installed launch agent when it is offline. They register the current checkout, read its recent results, enable any required optional parser, then capture a baseline. Development review records each attempted change and reruns the checks. Backlog triage records the starting evidence and uses earlier outcomes when choosing a task. Example: **“Use $crap-development-review, enable Python for this project, and check my change.”**
 
 From the target checkout, run the same workflow manually:
@@ -332,7 +369,7 @@ The local SQLite link records the GitHub project, issue number and stable findin
 
 ## Repository lint policy
 
-All 18 generic [anti-slop](tools/oxlint/anti-slop/UPSTREAM.md) rules and Oxlint's native accumulating-spread check run as errors on owned code. The plugin, its upstream notices and its embedded Stylistic license are vendored. `npm run lint` is a separate gate from the metric backlog: a style violation does not alter cyclomatic complexity or the CRAP formula. The self-scan covers production TypeScript; tests and vendored third-party rules are excluded from the production backlog.
+The generic [anti-slop](tools/oxlint/anti-slop/UPSTREAM.md) rules and Oxlint's native accumulating-spread check run as errors on owned code, with the safety-comment rule replaced by CRAP's stricter assertion and comment checks. The upstream plugin, its notices and its embedded Stylistic license remain vendored and unchanged. CRAP's rules live separately in `tools/oxlint/crap/` and are exercised through the real Oxlint runner by `test/comment-policy.test.ts`. `npm run lint` is a separate gate from the metric backlog: a style violation does not alter cyclomatic complexity or the CRAP formula. The self-scan covers production TypeScript; tests and tools are excluded from the production backlog and its coverage score.
 
 ### Actionable code patterns
 

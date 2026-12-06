@@ -188,7 +188,6 @@ try {
   await session.client.close();
 }
 
-// Retain every observation before asserting: a noisy or failed experiment is not a passing proof.
 writeFileSync(
   join(repo.local, "negative-controls.json"),
   JSON.stringify(

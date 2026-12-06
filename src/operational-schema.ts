@@ -232,7 +232,6 @@ export const operationalEvidence = z
       .max(100),
     artifactHash: hash,
     privacy: z.literal("content-free-aggregates"),
-    // Optional and without defaults so existing v1 snapshot hashes stay valid.
     provenance: z
       .object({
         suite: label,

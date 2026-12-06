@@ -97,7 +97,6 @@ export function languageCatalog() {
   return catalog.languages;
 }
 
-// Core grammars affect measurements even when no optional packs are enabled.
 export function grammarVersions(packs: string[]) {
   const core = languageCatalog()
     .filter((pack) => pack.core)
@@ -107,7 +106,6 @@ export function grammarVersions(packs: string[]) {
 }
 
 export function refreshLanguageCatalog() {
-  // Replace the indexes together only after every manifest validates.
   catalog = readCatalog();
 }
 

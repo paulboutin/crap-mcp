@@ -10,13 +10,19 @@ import { digest, readJson, writeJson, repository, type Repo } from "./files.ts";
 import { qualityPolicy } from "./quality-policy.ts";
 import { patternData, PatternSink } from "./pattern-evidence.ts";
 import { lintMetrics } from "./pattern-oxlint.ts";
+import { applyStructure } from "./structure-scan.ts";
 import { typedPatterns, swiftPatterns } from "./pattern-languages.ts";
 
 function policyKey(repo: Repo) {
   const { settings } = qualityPolicy(repo);
 
   return digest(
-    JSON.stringify([settings.rules, repo.omitDirectories, repo.config.exclude]),
+    JSON.stringify([
+      settings.rules,
+      repo.omitDirectories,
+      repo.config.exclude,
+      repo.config.structure,
+    ]),
   );
 }
 
@@ -33,6 +39,7 @@ export function capturePatterns(
       ? "Oxlint incomplete: " + lint.error
       : "Oxlint: " + lint.files + " JavaScript / TypeScript files checked.",
   );
+  applyStructure(repo, sink, lint);
   const temp = mkdtempSync(join(tmpdir(), "crap-patterns-"));
 
   try {

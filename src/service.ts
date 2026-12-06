@@ -90,7 +90,6 @@ export class Desk {
         this.repo,
         revision(this.repo.root, ref ?? this.repo.config.integrationBranch),
       );
-    // Paging an already held immutable snapshot needs no disk read or reparse.
     const s = this.latest?.id === id ? this.latest : saved(this.repo, id);
 
     if (!s || s.id !== id) throw Error("Unknown task snapshot");
@@ -196,7 +195,13 @@ export function createServer(repo: Repo) {
 }
 
 export function analysisServer(select: (id?: string) => Desk, shared: boolean) {
-  const server = new McpServer({ name: "crap-score-mcp", version: "0.1.0" });
+  const server = new McpServer(
+    { name: "crap-score-mcp", version: "0.1.0" },
+    {
+      instructions:
+        "For behavioral repairs, reproduce the observed failure and add a regression test with an independently expected result that fails before the repair and passes after it. Fix the responsible API, lifecycle, state transition or validation boundary. A comment, suppression, arbitrary delay or wrapper around the same workaround is not repair evidence; do not leave a repair instruction for the next agent. When the durable project workflow changes, update its applicable AGENTS.md in place with the enforcing command or check, preserving existing conventions and keeping the correction scoped to the evidence. Keep detailed rationale in project documentation. Do not invent behavioral tests for documentation-only cleanup. Lint and CRAP scores cannot prove a root-cause repair; report missing evidence and run the project's configured checks before completion.",
+    },
+  );
 
   const id = z
     .string()
@@ -212,7 +217,7 @@ export function analysisServer(select: (id?: string) => Desk, shared: boolean) {
     "scan_code_patterns",
     {
       description:
-        "Run advisory TypeScript promise and SwiftLint checks plus the project's Oxlint rules. Returns source lines and enclosing functions even without coverage. Page using the returned pattern snapshot.",
+        "Run advisory TypeScript promise and SwiftLint checks, the project's Oxlint rules, and configured file-size/directory checks from .crap.json structure. File-level structure findings are enforced by project-check independently of CRAP scores. Page using the returned pattern snapshot.",
       inputSchema: {
         ...scope,
         ...page,

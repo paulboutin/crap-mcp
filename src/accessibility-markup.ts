@@ -62,7 +62,6 @@ function html(source: string, record: Evaluate) {
 
   for (const el of tree.childNodes) if ("tagName" in el) visit(el);
 
-  // HTML allows the root start tag to be omitted. A complete document still needs a language.
   const root = tree.childNodes.find(
     (el) => "tagName" in el && el.tagName === "html",
   );

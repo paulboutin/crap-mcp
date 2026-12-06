@@ -94,6 +94,10 @@ export function lintMetrics(
       new URL("../tools/oxlint/anti-slop/index.ts", import.meta.url),
     );
 
+    const policyPlugin = fileURLToPath(
+      new URL("../tools/oxlint/crap/index.ts", import.meta.url),
+    );
+
     const rules = Object.fromEntries(
       catalog.map((name) => [
         name,
@@ -106,7 +110,10 @@ export function lintMetrics(
       JSON.stringify({
         rules,
         ignorePatterns: lintTemplate.ignorePatterns,
-        jsPlugins: [{ name: "anti-slop", specifier: plugin }],
+        jsPlugins: [
+          { name: "anti-slop", specifier: plugin },
+          { name: "crap", specifier: policyPlugin },
+        ],
       }),
     );
 

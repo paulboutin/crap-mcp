@@ -1,4 +1,5 @@
 import { additionalSuite } from "./coverage-plan.ts";
+import { structurePolicy } from "./structure-policy.ts";
 import { createHash, randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import {
@@ -74,6 +75,7 @@ export const configSchema = z
     experiments: experiments.optional(),
     additionalSuites: z.array(additionalSuite).min(1).max(10).optional(),
     checks: z.array(z.array(z.string().min(1)).min(1)).optional(),
+    structure: structurePolicy.optional(),
     report: z.string().min(1).optional(),
     command: z.array(z.string().min(1)).min(1).optional(),
     integrationBranch: z.string().min(1).default("main"),
@@ -113,7 +115,6 @@ export function repository(path: string) {
   };
 }
 
-// Directory names are relative to the checkout. A trailing slash is optional.
 const directory = z
   .string()
   .trim()

@@ -15,8 +15,6 @@ export function normalized(m: MetricPolicy, observed: number) {
   return Math.max(0, Math.min(1, ratio));
 }
 
-// One-sided Hoeffding bound for independent Bernoulli trials. Conservative,
-// distribution-free; never substitutes a zero observed rate for uncertainty.
 export function badRateUpper(bad: number, samples: number, confidence: number) {
   return Math.min(
     1,

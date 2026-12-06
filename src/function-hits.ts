@@ -1,5 +1,3 @@
-// Legacy LCOV FN/FNDA records carry a start line and a function name.
-// A duplicated source record, name, or start line cannot uniquely identify a callback.
 import { relative, resolve } from "node:path";
 import type { Counts } from "./importers.ts";
 

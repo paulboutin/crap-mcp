@@ -19,6 +19,10 @@
     {
       "name": "anti-slop",
       "specifier": "./tools/oxlint/anti-slop/index.ts"
+    },
+    {
+      "name": "crap",
+      "specifier": "./tools/oxlint/crap/index.ts"
     }
   ],
   "rules": {
@@ -40,6 +44,7 @@
     "anti-slop/no-unsafe-dictionary-type": "error",
     "anti-slop/no-widen-then-assert": "error",
     "anti-slop/require-readable-spacing": "error",
-    "anti-slop/require-safety-comment-for-type-assertion": "error"
+    "crap/no-comments": "error",
+    "crap/no-unchecked-type-assertion": "error"
   }
 }

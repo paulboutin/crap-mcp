@@ -124,7 +124,6 @@ export async function runOperationalCI(
   mkdirSync(directory, { recursive: true });
 
   try {
-    // Validate opt-in configuration before starting any workload.
     operationalGateConfig.parse(
       JSON.parse(
         readFileSync(join(repo.root, ".crap-operational-ci.json"), "utf8"),

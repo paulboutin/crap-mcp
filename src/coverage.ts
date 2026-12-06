@@ -1,4 +1,5 @@
 import { coverageGroup } from "./coverage-attestation.ts";
+import { structureMatches } from "./structure-policy.ts";
 import { grammarVersions } from "./languages.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -57,6 +58,7 @@ function inputFile(repo: Repo, file: string, allFiles: boolean) {
     allFiles ||
     !!repo.config.additionalSuites ||
     supported(file, repo.packs) ||
+    structureMatches(file, repo.config.structure) ||
     /(?:^|\/)(?:\.crap\.json|[^/]*lock[^/]*|Package\.swift|pyproject\.toml|Cargo\.toml|go\.(?:mod|sum)|requirements[^/]*\.txt|[^/]*\.(?:js|jsx|mjs|cjs|json))$/.test(
       file,
     )
@@ -70,7 +72,7 @@ export function fingerprint(repo: Repo, allFiles = false) {
   ];
 
   for (const file of workFiles(repo)) {
-    if (file === teamFile) continue; // Shareable evidence is a result, not suite input.
+    if (file === teamFile) continue;
 
     if (!inputFile(repo, file, allFiles)) continue;
 

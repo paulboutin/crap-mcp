@@ -46,7 +46,7 @@ function background(chain: CSSStyleDeclaration[]) {
     return hex(c.backgroundColor);
   }
 
-  return "#ffffff"; // Default light canvas used for this source model.
+  return "#ffffff";
 }
 
 function fontPixels(value: string, parent: number, root: number) {

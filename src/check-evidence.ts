@@ -92,7 +92,6 @@ export function matchingCheck(
     return boundEvidence(snapshot, run, checkedInput);
   });
 
-  // Older receipts cannot establish the inputs of a native command.
   if (matched && matched.evidenceVersion !== 1)
     return { ...matched, tools: [] };
 
