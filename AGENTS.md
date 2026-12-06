@@ -29,6 +29,8 @@ meet the normal limit. Renamed files do not inherit allowances. Keep new source 
 the allowed directories. Do not compress formatting or split into numbered parts
 to pass; separate responsibilities and verify behavior. Run
 `node --test test/structure.test.ts` when changing this policy or its checker.
+The designated suite runs at most two test files concurrently to bound contention
+between its child-process and restart tests. Keep their timeout assertions intact.
 
 End each coding session by calling review_changes with the starting snapshot and
 format="markdown". Render its score heading and tables directly in the reply. Include its session score or unrated reason, evidence counts and

@@ -18,6 +18,7 @@ const child = spawnSync(
     "--test-reporter=lcov",
     "--test-reporter-destination=" + file,
     "--test",
+    "--test-concurrency=2",
     ...tests,
   ],
   { stdio: "inherit" },

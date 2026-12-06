@@ -27,12 +27,7 @@ function finding(
   });
 }
 
-function checkFile(
-  sink: PatternSink,
-  policy: StructurePolicy,
-  file: string,
-  lines: number,
-) {
+function checkPath(sink: PatternSink, policy: StructurePolicy, file: string) {
   if (
     policy.allowedPaths &&
     !policy.allowedPaths.some((pattern) => matchesGlob(file, pattern))
@@ -44,7 +39,15 @@ function checkFile(
       "Source file is outside the allowed directory paths.",
       "Move this responsibility into an approved directory and update its imports and tests. Change the project policy only when the architecture intentionally changes.",
     );
+}
 
+function checkFile(
+  sink: PatternSink,
+  policy: StructurePolicy,
+  file: string,
+  lines: number,
+) {
+  checkPath(sink, policy, file);
   const limit = fileLineLimit(file, policy);
 
   const baseline = Object.hasOwn(policy.baseline, file)
@@ -94,6 +97,23 @@ function inspectFile(
   return true;
 }
 
+function checkBaselines(
+  sink: PatternSink,
+  policy: StructurePolicy,
+  seen: Set<string>,
+) {
+  for (const file of Object.keys(policy.baseline)) {
+    if (seen.has(file)) continue;
+    finding(
+      sink,
+      file,
+      "baseline-stale",
+      "Baseline entry has no assessed source file.",
+      "Remove entries for deleted, renamed or intentionally excluded files. New paths do not inherit an old file's allowance. Restore unreadable source before changing its baseline.",
+    );
+  }
+}
+
 export function structureMetrics(repo: Repo, sink: PatternSink) {
   const policy = repo.config.structure;
 
@@ -120,16 +140,7 @@ export function structureMetrics(repo: Repo, sink: PatternSink) {
     }
   }
 
-  for (const file of Object.keys(policy.baseline)) {
-    if (seen.has(file)) continue;
-    finding(
-      sink,
-      file,
-      "baseline-stale",
-      "Baseline entry has no assessed source file.",
-      "Remove entries for deleted, renamed or intentionally excluded files. New paths do not inherit an old file's allowance. Restore unreadable source before changing its baseline.",
-    );
-  }
+  checkBaselines(sink, policy, seen);
 
   const rules: Record<string, number> = {};
   const findings = sink.data.findings.slice(start);

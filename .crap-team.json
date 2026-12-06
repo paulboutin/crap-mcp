@@ -108,6 +108,25 @@
   ],
   "lessons": [
     {
+      "before": "2026-12-05T17:53:56.872Z",
+      "after": "2026-12-06T23:49:04.629Z",
+      "finding": "Source layout and oversized files had no deterministic gate. Initial structure checker functions exceeded complexity limits at 11 and 10.",
+      "conclusion": "Path, line-count and explicit baseline checks now fail independently of CRAP and are visible in MCP and the dashboard. Six regression scenarios pass, including a previously rejected structure configuration, shrinking and renamed allowances, unreadable source and project-check failure/pass. Splitting path and baseline validation reduced the checker complexities to 9 and 8. All 88 tests and self-review pass with two concurrent test files; earlier local process/restart timing failures and the CI complexity rejection remain recorded. Assertions, timeouts and risk thresholds were not relaxed.",
+      "nextRule": "Keep structure policy in .crap.json under review. Require exact shrinking baseline allowances, reject unreadable inputs, bind custom sources to evidence fingerprints, and rerun the policy tests plus the full check. Preserve bounded test concurrency for child-process timing tests.",
+      "evidence": [
+        "Suite unit: passed · check passed",
+        "Before 2026-12-05T17:53:56.872Z (passed, unit tests passed) → after 2026-12-06T23:49:04.629Z (passed)",
+        "Suite or policy changed; aggregate CRAP is not comparable.",
+        "Replay 48 TypeScript functions · qa: passed → passed",
+        "Parse the fixture ten times · benchmark: passed → passed",
+        "Median 41.03 ms across 5 samples (previous 20.75 ms, change 20.28 ms)"
+      ],
+      "beforeSnapshot": "f8916289cbd0df9ed3d1ef4a74adfe2b7d1c54b9b0349ea440745321af4f27b2",
+      "afterSnapshot": "5b0b0359348fbdf94dd8ac71824cc72b42ae7bdf9e539f704f736bb32eb4c023",
+      "beforeCommit": "a246d1f727ad23a3ef18573027d1522b901413d6",
+      "afterCommit": "f0acf2ab59ff36b3218a82da39112cd75b3b8d5f"
+    },
+    {
       "before": "2026-12-05T17:49:29.346Z",
       "after": "2026-12-05T17:51:18.394Z",
       "finding": "Default comment and assertion policy accepted written explanations without an enforceable repair workflow.",
